@@ -2,6 +2,18 @@
 
 One entry per creator, newest read first. An entry here replaces the same creator's entry in `creators-2026-09.md`, because shapes drift with platforms. Each entry is written by a creator-teardown run from the public page `docs/creators/<slug>.md` in the Open Stanley repo, in the same commit, so every user gets it with the next plugin update. Shapes and numbers read in that run only; tags from `shape-vocabulary.md`; never a sentence of the creator's, and fragments under six words.
 
+## Ethan Mollick, LinkedIn (449,962 followers), read 2026-11-28, 45 posts
+
+Page: `docs/creators/ethan-mollick.md`. Wharton professor, runs the Generative AI Lab; writes only about AI. 45 own posts in 18 days (2026-11-10 to 2026-11-27), about 2.5 a day; one reshare left out. Median 408 reactions and 90 comments (494 engagement).
+
+- Take from his seat: `opener:claim` about where AI is going or what firms tell him, `body:single-observation`, plain text (13 of 17 have no picture). 17 posts, median 650, 13 above the median; holds his best post (2,173 reactions, 501 comments, a field report of what big firms say about small AI teams).
+- Research share: `body:single-observation` on a paper or his lab's release, the paper's own chart as the image. 7 posts, median 764, 4 above the median; two of his top three (2,234 and 2,094 reactions). Most reposted kind: 8 reposts per 100 reactions against 5 for takes.
+- Model test: he tries a new model himself and shows or links what it made (`body:product-episode` without a product of his own). 8 posts, median 272, only 1 above the median; best of them ranks 19 of 45. The demo alone does not carry; it lands when it sits inside a take.
+- Quote of his own older post ("I was right" follow-ups): 3 posts at 58, 100 and 125, three of his four lowest.
+- News and trend charts: 8 posts, median 436, 3 above. Jokes: 5 posts, median 378, 2 above (one list joke at 1,354).
+- Cross-post: 20 posts without picture or video have a median of 626, 25 with one 448. Links in the post: 12 posts, median 375, against 498 without.
+- Cross-post: 20 comments per 100 reactions on above-median posts (takes 23, research 16, small groups); between Hawkins (5) and Yuriy Zaremba (40).
+
 ## Yuriy Zaremba, LinkedIn (34,018 followers), read 2026-11-21, 45 posts
 
 Page: `docs/creators/yuriy-zaremba.md`. CEO of AiSDR (AI outbound email). One post nearly every day, weekends included: 45 posts from 2026-10-08 to 2026-11-20. Mostly plain text, median 138 words (24 to 358). Median 31 reactions and 12 comments (44 engagement); bottom quarter under 34, top quarter 75 and above. Replaces his 2026-09 entry.
