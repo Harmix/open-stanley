@@ -2,6 +2,17 @@
 
 One entry per creator, newest read first. An entry here replaces the same creator's entry in `creators-2026-09.md`, because shapes drift with platforms. Each entry is written by a creator-teardown run from the public page `docs/creators/<slug>.md` in the Open Stanley repo, in the same commit, so every user gets it with the next plugin update. Shapes and numbers read in that run only; tags from `shape-vocabulary.md`; never a sentence of the creator's, and fragments under six words.
 
+## Itamar Novick, LinkedIn (56,624 followers), read 2026-12-05, 45 posts
+
+Page: `docs/creators/itamar-novick.md`. Runs Recursive Ventures, first checks into AI founders. 45 own posts from 2026-08-19 to 2026-12-04, about three a week, all on Tuesday to Friday; two reshares left out. Mostly plain text, median 197 words outside the digests. Median engagement 85 (reactions plus comments).
+
+- Founder scene: `opener:event` with a named role and a time (a founder last month, his partner last month), `body:story-lesson` from a meeting, `specific:dated-event`. 14 posts, median 102.5, 9 above the median; holds his top three (348+157, 219+50, 145+93).
+- Decoder: `opener:claim` that a word in the field is misused (memory, traction, value-add), then what people say next to what it usually means. 3 posts, all above the median, 70 comments per 100 reactions against 38 for every other above-median post.
+- Exit math: `specific:own-numbers` worked example of what a founder takes home. 4 posts, median 118, 2 above.
+- VC side (LPs, his own bets, his career): 9 posts, median 85, 4 above. News with his read: 5 posts, median 74, 2 above. Trip photo used as a metaphor: 2 posts (136, 82).
+- Weekly newsletter digest: first line lists the topics, same branded banner each time. 8 posts, median 63, only 1 above the median. The same idea did 25+13 inside a digest and 118+38 as its own post.
+- Cross-post: outside the digests, 16 posts that end on a question to the reader have a median of 114 against 80 for the other 21.
+
 ## Ethan Mollick, LinkedIn (449,962 followers), read 2026-11-28, 45 posts
 
 Page: `docs/creators/ethan-mollick.md`. Wharton professor, runs the Generative AI Lab; writes only about AI. 45 own posts in 18 days (2026-11-10 to 2026-11-27), about 2.5 a day; one reshare left out. Median 408 reactions and 90 comments (494 engagement).
