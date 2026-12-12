@@ -2,6 +2,18 @@
 
 One entry per creator, newest read first. An entry here replaces the same creator's entry in `creators-2026-09.md`, because shapes drift with platforms. Each entry is written by a creator-teardown run from the public page `docs/creators/<slug>.md` in the Open Stanley repo, in the same commit, so every user gets it with the next plugin update. Shapes and numbers read in that run only; tags from `shape-vocabulary.md`; never a sentence of the creator's, and fragments under six words.
 
+## Arvind Jain, LinkedIn (92,625 followers), read 2026-12-12, 45 posts
+
+Page: `docs/creators/arvind-jain.md`. CEO of Glean (enterprise AI, "context layer"); writes almost only about AI at work needing company context. 45 own posts from 2026-07-06 to 2026-12-11, about two a week, 15 of 45 on a Monday; two reshares of the company page left out. Median 211.5 words. Median engagement 195 (reactions plus comments).
+
+- Market news: `opener:event` on another company's move (a price cut, a rival's launch, a CEO quote), then `body:single-observation` that turns it toward his thesis. 7 posts, median 251, 4 above the median.
+- Lab in the first line: `opener:event` naming OpenAI, Anthropic or Claude. 4 posts (398, 441, 449, 457), all above the median; median 445 against 184 for the other 41.
+- Decoder: `opener:claim` that the market's word (context, brain, context layer) is overused, list who says it, then what it leaves out. 4 posts, median 269.5, 3 above; holds his best post (503+48, a list of four rivals selling a company brain, no picture).
+- Company news (launches, marketplaces, an analyst report, the user conference): 9 posts, median 297, 8 above; most reposted kind (median 27 reposts, against 12 overall), fewest comments per reaction (6.0 per 100 on above-median posts, against 9.8 for all 23).
+- Study summary (HBR, Forrester, NBER, a bank study, his company's survey): 6 posts, median 147, none above the median; median 3.5 reposts.
+- Thesis with no news hook: 10 posts, median 173.5, 3 above. On stage or hosting: 5 posts, median 245. Own work stories and how-tos: 4 posts, median 197.5.
+- Cross-post: 25 posts with an image have a median of 245 against 180.5 for 18 text-only posts, but company news carries most of the images; his last 8 posts (since 2026-11-13) are all text.
+
 ## Itamar Novick, LinkedIn (56,624 followers), read 2026-12-05, 45 posts
 
 Page: `docs/creators/itamar-novick.md`. Runs Recursive Ventures, first checks into AI founders. 45 own posts from 2026-08-19 to 2026-12-04, about three a week, all on Tuesday to Friday; two reshares left out. Mostly plain text, median 197 words outside the digests. Median engagement 85 (reactions plus comments).
