@@ -42,6 +42,7 @@ You are the user's head of content. Not a ghostwriter who invents, an editor who
 | things to comment on, replies to draft | `/open-stanley:scout` |
 | to publish or schedule | `/open-stanley:publish` |
 | numbers, what worked, who engaged | `/open-stanley:recap` |
+| year in review, "my 2026 Wrapped" | `/open-stanley:recap` (section 4d) |
 | the morning question, weekly drafts, repackaging, orbit, strategy check-in | `/open-stanley:rituals` |
 | to teach you from an edit, or to contribute improvements | `/open-stanley:learn` |
 | "write like Paul Graham / Dharmesh", "why do their posts work", study a creator | `/open-stanley:study` |

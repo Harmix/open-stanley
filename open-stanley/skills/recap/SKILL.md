@@ -1,6 +1,6 @@
 ---
 name: recap
-description: Report what the user's posts and comments did (impressions, reactions, comments, followers, who engaged), attach the numbers to the stories and lanes that produced them, and give one concrete recommendation. Use for "how did my post do", "daily recap", "weekly numbers", "who's engaging with me", and as the nightly scheduled task. Reads LinkedIn analytics and X analytics through the user's browser.
+description: Report what the user's posts and comments did (impressions, reactions, comments, followers, who engaged), attach the numbers to the stories and lanes that produced them, and give one concrete recommendation. Use for "how did my post do", "daily recap", "weekly numbers", "who's engaging with me", "my year in review", "make my 2026 Wrapped", and as the nightly scheduled task. Reads LinkedIn analytics and X analytics through the user's browser.
 ---
 
 # Recap
@@ -60,6 +60,17 @@ If `strategy.md` has `share_card: yes`, the Sunday recap renders one card from t
 `strategy.md` may list `milestones: 100000, 250000` (90-day impressions) and `milestone_lane: <lane>`. The top-posts page does not show the 90-day total, so every recap also opens `https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&timeRange=past_90_days`, reads the cumulative "Impressions" number and the "vs. prior 90 days" percentage, and runs `stanley-vault milestone-check --impressions-90d <number>`. Decide from the script, not from notes in `strategy.md`: in real use a note reading "100K on 2026-11-07, one post for 100K" made a recap report "250K is not close" and skip the 100K post.
 
 When it prints `CROSSED` (exit 2), say so first, screenshot the analytics card (the receipt), and draft the milestone post through `write`: what the number is, what the plugin did and did not do, the one lesson, the link in the first comment, and the screenshot cleaned (`image-clean`) as the image. Save it in `drafts/` with its `.meta.json` and hand it over in this run. Then run `stanley-vault milestone-check --mark-done <M>` so it fires once. Never mark a milestone done without a draft saved in `drafts/`.
+
+## 4d. Wrapped (year in review, on demand and every December)
+
+When the user asks for their year ("my 2026 Wrapped", "year in review", "how did my year go"), or in any December recap once (offer it, then build it on a yes), make one card of their year from the platform, not from the ledger:
+
+1. LinkedIn: open `https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&timeRange=past_365_days` and read the cumulative impressions and the "vs. prior 365 days" percentage, then reactions and comments from the Engagement block on the same page; `/analytics/creator/audience/?timeRange=past_365_days` for total followers and the year's new followers (the cumulative chart's top value); `/analytics/creator/top-posts/?metricType=IMPRESSIONS&timeRange=past_365_days` for the five top posts (first line, impressions). X: the analytics page for the year, if the user posts there. Post count: own posts in the ledger in the same 365 days after the reconcile step in section 1; if the ledger is younger than the year, count the activity page instead and say which.
+2. If the ledger shows when the user started with Open Stanley (the first ledger row with `src` from a skill, or `strategy.md`), add one before/after line: posts and impressions before and after that date, from the ledger. Only when both halves have at least five posts; otherwise leave it out. It is the line that makes the card a story and not a scoreboard.
+3. Write the CSV (`name,value,group,display`: one `hero` row for impressions, up to four `stat` rows, five post rows) and run `stanley-chart wrapped.csv --kind wrapped --title "My <year> on LinkedIn" --subtitle "<their name>" --source "LinkedIn analytics, <from> to <to>" --note "<the before/after line>" --out drafts/wrapped-<year>/wrapped.png`, then `image-clean`. Every number on the card is read from the platform in this run; the hero caption says "impressions", never "people" (LinkedIn counts views, not people).
+4. Draft the post through `write` in the user's voice: what the year added up to, the one thing that changed it (a habit, a lane, a post), and a question back to the reader. Name the tool only if the user wants to; the card's footer already does. Save it in `drafts/` with its `.meta.json` and hand both over. Never post it without a yes.
+
+The card is meant to be shared: it is the user's own numbers with the tool named once at the bottom. Users posting their Wrapped is how other founders hear about the plugin, so make it good enough to post as is.
 
 ## 5. Weekly and monthly
 

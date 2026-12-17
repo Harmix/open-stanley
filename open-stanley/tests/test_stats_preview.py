@@ -55,6 +55,17 @@ class ChartTests(unittest.TestCase):
                 self.assertGreaterEqual(html.count("<rect"), n); self.assertIn(">T<", html); self.assertNotIn("http", html.split("<svg")[1][:50])
             r = subprocess.run([sys.executable, str(ROOT / "skills/stanley/scripts/stanley-chart"), str(csv), "--title", "T", "--top", "2", "--out", str(Path(d) / "t.png")], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0); self.assertEqual((Path(d) / "t.html").read_text().count("font-weight=\"700\""), 3)   # title + 2 tiles
+    def test_chart_wrapped_card(self):
+        with tempfile.TemporaryDirectory() as d:
+            csv = Path(d) / "w.csv"
+            csv.write_text('name,value,group,display\nimpressions in 2026,303024,hero,\nvs. 2025,1890,stat,"+1,890%"\nposts,55,stat,\nFirst post line,114051,,\nSecond post line,39584,,\n')
+            out = Path(d) / "w.png"
+            r = subprocess.run([sys.executable, str(ROOT / "skills/stanley/scripts/stanley-chart"), str(csv), "--kind", "wrapped", "--title", "My 2026 on LinkedIn", "--note", "Before: 19 posts.", "--source", "LinkedIn analytics", "--out", str(out)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            html = out.with_suffix(".html").read_text()
+            for want in ("303,024", "+1,890%", "TOP POSTS", "114,051", "Before: 19 posts.", "made with Open Stanley"):
+                self.assertIn(want, html)
+
     def test_chart_default_style_groups_targets_and_money_pattern(self):
         """The style the first user approved: portrait, paper, one colour per group with a legend, dashed targets, $750M not 750 $M."""
         with tempfile.TemporaryDirectory() as d:

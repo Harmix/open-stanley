@@ -2,7 +2,7 @@
 
 [![Open Stanley](docs/social-preview.png)](https://harmix.github.io/open-stanley/)
 
-[![version](https://img.shields.io/badge/version-0.19.5-blue)](open-stanley/CHANGELOG.md) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![tests](https://img.shields.io/badge/tests-passing-brightgreen)](open-stanley/tests) [![works in](https://img.shields.io/badge/works%20in-Claude%20Cowork%20%C2%B7%20Claude%20Code%20%C2%B7%20any%20SKILL.md%20agent-6f42c1)](#install)
+[![version](https://img.shields.io/badge/version-0.20.0-blue)](open-stanley/CHANGELOG.md) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![tests](https://img.shields.io/badge/tests-passing-brightgreen)](open-stanley/tests) [![works in](https://img.shields.io/badge/works%20in-Claude%20Cowork%20%C2%B7%20Claude%20Code%20%C2%B7%20any%20SKILL.md%20agent-6f42c1)](#install)
 
 An open head of content for the agent you already pay for. A free, open-source alternative to Stanley (getstanley.ai), Taplio, Supergrow and the other "AI head of content" subscriptions: a Claude plugin that writes LinkedIn and X posts from your own meetings, Slack, email and notes, in your voice, with a receipt for every claim.
 
@@ -25,6 +25,8 @@ npx skills add Harmix/open-stanley
 Before you start, connect what holds your week, because mining finds stories only where it can read: your meeting notetaker (Pam Memory & Notetaker, Fathom, Granola or Fireflies), your team chat (Slack, Teams, Discord), Gmail and Google Drive or Notion. If ChatGPT is your main assistant, export your ChatGPT history and ask Claude to fill its memory from it. Setup counts your sources and tells you when there are too few.
 
 Then say: **"set up Stanley"**. It works out what it can from Claude's memory, your connected sources, your profiles and your machine (platforms, formats, languages, audience, how much your laptop can run) and asks you to correct one short proposal instead of a list of questions. Then it reads your last 40–60 posts through your browser, tells you your median engagement and why your top three posts worked, offers two or three strategies that fit (from creators who do it well, labelled tested or untested), proposes three lanes, builds a voice from your own words plus the changes the evidence supports, each tested as an experiment on your own posts, schedules the runs for your machine, and checks the whole setup before it says done.
+
+**New in 0.20: your year as one card.** After install, ask Claude "make my 2026 Wrapped". It reads your LinkedIn analytics for the year, finds your top posts, and gives you a card plus a draft post. [Example](docs/wrapped-example.png).
 
 ## Open Stanley vs the paid tools
 
@@ -133,7 +135,7 @@ Two modes. **Laptop mode (default):** the vault is a plain folder inside your de
 
 ## Tests, versioning, CI
 
-`make test` (inside `open-stanley/`) runs the deterministic audit fixtures and the unit tests (`tests/`, 65 at 0.19.5: audit rules, vault ledger, stats and experiments, preview rendering, plugin structure and version consistency, public claims). `.github/workflows/ci.yml` runs them on every push. Versions are semver in `.claude-plugin/plugin.json`, mirrored in `marketplace.json` and `CHANGELOG.md`; a test fails if they disagree. Behavioral evals for the skills live in `tests/evals/evals.json` and run through Anthropic's skill-creator (blind A/B against the previous version).
+`make test` (inside `open-stanley/`) runs the deterministic audit fixtures and the unit tests (`tests/`, 66 at 0.20.0: audit rules, vault ledger, stats and experiments, preview rendering, plugin structure and version consistency, public claims). `.github/workflows/ci.yml` runs them on every push. Versions are semver in `.claude-plugin/plugin.json`, mirrored in `marketplace.json` and `CHANGELOG.md`; a test fails if they disagree. Behavioral evals for the skills live in `tests/evals/evals.json` and run through Anthropic's skill-creator (blind A/B against the previous version).
 
 ## Related open-source projects
 

@@ -7,6 +7,10 @@ CSV columns: name,value[,group][,domain|logo][,status]. `group` colours the tile
 puts the company favicon on the tile (fetched from the public icon service at render time); `logo` is a local image path. Output: an HTML file always (1200x675,
 inline SVG, no external assets) and a PNG when Playwright has a Chromium on this machine; the PNG is stripped of metadata.
 Used by the atlas skill for "map your vertical" posts, and by visuals for a ranked chart from the user's own numbers.
+
+--kind wrapped: a year-in-review card (recap's Wrapped). CSV columns name,value,group[,display]: one row with group=hero is the big number
+(name is its caption), up to four rows with group=stat are the lines under it (`display` overrides the formatted value, e.g. "+1,890%"),
+every other row is a top post ranked by value (name = the post's first words).
 """
 import argparse, csv, sys
 from pathlib import Path
@@ -157,6 +161,50 @@ def build(rows, kind, title, subtitle, unit, source, note="", asof="", size="por
 {"".join(foot)}
 </svg></div>"""
 
+def build_wrapped(rows, title, subtitle, unit, source, asof="", note=""):
+    W, H, M = 1080, 1350, 64
+    hero = [r for r in rows if r["group"] == "hero"][:1]
+    stats = [r for r in rows if r["group"] == "stat"][:4]
+    posts = [r for r in rows if r["group"] not in ("hero", "stat")]
+    posts.sort(key=lambda r: -r["value"]); posts = posts[:5]
+    out, y = [], M + 40
+    out.append(f'<text x="{M}" y="{y}" font-size="34" font-weight="700" fill="{INK}">{esc(title)}</text>'); y += 34
+    if subtitle:
+        out.append(f'<text x="{M}" y="{y+8}" font-size="22" fill="{MUTE}">{esc(subtitle)}</text>'); y += 30
+    if hero:
+        h = hero[0]; y += 150
+        out.append(f'<text x="{M-6}" y="{y}" font-size="168" font-weight="700" fill="{INK}" letter-spacing="-6">{esc(h["display"] or fmt(h["value"], unit))}</text>'); y += 72
+        out.append(f'<text x="{M}" y="{y}" font-size="30" fill="{INK}">{esc(h["name"])}</text>'); y += 30
+    y += 30
+    sx = M + max([len(st["display"] or fmt(st["value"], "")) for st in stats] or [0]) * 27 + 36
+    for st in stats:
+        y += 58
+        out.append(f'<text x="{M}" y="{y}" font-size="46" font-weight="700" fill="{PALETTE[0]}">{esc(st["display"] or fmt(st["value"], ""))}</text>')
+        out.append(f'<text x="{sx}" y="{y}" font-size="26" fill="{INK}">{esc(st["name"])}</text>')
+    if posts:
+        y += 70
+        out.append(f'<text x="{M}" y="{y}" font-size="22" font-weight="700" fill="{MUTE}" letter-spacing="2">TOP POSTS</text>'); y += 22
+        mx = max(p["value"] for p in posts) or 1; bh = 26
+        for p in posts:
+            y += 16
+            label = p["name"] if len(p["name"]) <= 58 else p["name"][:56].rstrip() + "..."
+            out.append(f'<text x="{M}" y="{y+2}" font-size="21" fill="{INK}">{esc(label)}</text>'); y += 10
+            bw = max(4, (W - 2 * M - 170) * p["value"] / mx)
+            out.append(f'<rect x="{M}" y="{y}" width="{bw:.1f}" height="{bh}" fill="{PALETTE[0]}"/>')
+            out.append(f'<text x="{M+bw+12:.1f}" y="{y+bh-6}" font-size="20" fill="{INK}">{esc(p["display"] or fmt(p["value"], unit))}</text>'); y += bh + 14
+    if note:
+        ny = H - 100 - 30 * (len(wrap(note, 70)) - 1)
+        for ln in wrap(note, 70):
+            out.append(f'<text x="{M}" y="{ny}" font-size="24" fill="{INK}">{esc(ln)}</text>'); ny += 30
+    out.append(f'<text x="{M}" y="{H-58}" font-size="17" fill="{MUTE}">{esc(("Source: " + source) if source and not source.lower().startswith("source") else source)}</text>')
+    out.append(f'<text x="{M}" y="{H-30}" font-size="17" fill="{MUTE}">made with Open Stanley, github.com/Harmix/open-stanley</text>')
+    if asof: out.append(f'<text x="{W-M}" y="{H-30}" font-size="17" fill="{MUTE}" text-anchor="end">{esc(asof)}</text>')
+    return f"""<!doctype html><meta charset="utf-8"><title>{esc(title)}</title>{FONT_LINK}
+<style>body{{margin:0;background:{PAPER}}}.card{{width:{W}px;height:{H}px;position:relative;background:{PAPER};font-family:{FONT}}}svg text{{font-family:{FONT}}}</style>
+<div class="card"><svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+{"".join(out)}
+</svg></div>"""
+
 def wrap(text, width):
     out, line = [], ""
     for w in (text or "").split():
@@ -196,7 +244,7 @@ def strip_png_metadata(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("csv"); ap.add_argument("--kind", default="treemap", choices=["treemap", "bars"])
+    ap.add_argument("csv"); ap.add_argument("--kind", default="treemap", choices=["treemap", "bars", "wrapped"])
     ap.add_argument("--title", required=True); ap.add_argument("--subtitle", default=""); ap.add_argument("--unit", default="")
     ap.add_argument("--source", default="", help="where the numbers come from, printed on the graphic"); ap.add_argument("--out", default="chart.png")
     ap.add_argument("--top", type=int, default=0, help="keep the N largest")
@@ -205,6 +253,14 @@ def main():
     ap.add_argument("--size", default="portrait", choices=["portrait", "landscape"], help="portrait 1080x1350 (feed) or landscape 1200x675")
     ap.add_argument("--logos", default="white", choices=["white", "keep"], help="white: logos drawn in white on the tile; keep: original colours")
     a = ap.parse_args()
+    if a.kind == "wrapped":
+        wrows = []
+        with open(a.csv, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                try: wrows.append({"name": r["name"].strip(), "value": float(str(r["value"]).replace(",", "")), "group": (r.get("group") or "").strip().lower(), "display": (r.get("display") or "").strip()})
+                except (KeyError, ValueError): sys.exit(f"bad row {r}: need name,value,group[,display]")
+        if not wrows: sys.exit("no rows")
+        render(build_wrapped(wrows, a.title, a.subtitle, a.unit, a.source, a.asof, a.note), a.out, "portrait"); return
     rows = []
     with open(a.csv, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -218,11 +274,14 @@ def main():
     rows = [(n, v, g, embed_icon(i), st) for n, v, g, i, st in rows]   # icons become data URIs or are dropped; never a broken image on the graphic
     if not rows: sys.exit("no rows")
     page = build(rows, a.kind, a.title, a.subtitle, a.unit, a.source, a.note, a.asof, a.size, a.logos)
-    out = Path(a.out); html_path = out.with_suffix(".html"); html_path.write_text(page, encoding="utf-8")
+    render(page, a.out, a.size)
+
+def render(page, out_path, size):
+    out = Path(out_path); html_path = out.with_suffix(".html"); html_path.write_text(page, encoding="utf-8")
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
-            b = p.chromium.launch(); W, H = (1080, 1350) if a.size == "portrait" else (1200, 675)
+            b = p.chromium.launch(); W, H = (1080, 1350) if size == "portrait" else (1200, 675)
             pg = b.new_page(viewport={"width": W, "height": H}, device_scale_factor=2)
             pg.set_content(page)
             try: pg.wait_for_load_state("networkidle", timeout=5000)   # the web font, when the machine can fetch it

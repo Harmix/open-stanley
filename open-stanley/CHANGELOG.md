@@ -2,6 +2,14 @@
 
 All notable changes to this plugin. Versions follow semver: MAJOR for a change that breaks the vault format or a skill's contract, MINOR for a new skill/script/rule set, PATCH for rule tweaks and fixes. Users only receive updates when `version` in `.claude-plugin/plugin.json` is bumped; the marketplace entry and this file must carry the same number (enforced by `tests/test_plugin_structure.py`).
 
+## 0.20.0 — 2026-12-17
+
+Wrapped: your year on LinkedIn as one card you can post.
+
+- recap (section 4d): "make my 2026 Wrapped" or "year in review" reads the 365-day LinkedIn analytics (impressions and the change vs. last year, reactions and comments, new followers, top five posts), adds a before/after line from the ledger when there is enough data, renders the card and drafts the post in the user's voice. Offered once in December recaps.
+- `stanley-chart --kind wrapped`: the year-in-review card (one big number, up to four stat lines, top posts, a note line, "made with Open Stanley" in the footer).
+- stanley router: year-in-review requests go to recap.
+
 ## 0.19.5 — 2026-11-28
 
 The directory check still read two lines as "uses a credential from the user's machine": the 0.19.4 changelog entry named a user config file, and the Deepgram sample still passed an API key through `env`.
