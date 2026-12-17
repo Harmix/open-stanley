@@ -7,7 +7,7 @@ All notable changes to this plugin. Versions follow semver: MAJOR for a change t
 Wrapped: your year on LinkedIn as one card you can post.
 
 - recap (section 4d): "make my 2026 Wrapped" or "year in review" reads the 365-day LinkedIn analytics (impressions and the change vs. last year, reactions and comments, new followers, top five posts), adds a before/after line from the ledger when there is enough data, renders the card and drafts the post in the user's voice. Offered once in December recaps.
-- `stanley-chart --kind wrapped`: the year-in-review card in the Team Tuner style (night background, light static, a radio dial tuned to your "station", amber for the one thing that matters). Every card gets a type picked from the numbers (The Breakout, The Late Bloomer, The Headliner, The Conversation Starter, The Bookmark, The Metronome, The Sniper, The Quiet Builder) with its own emoji and colour, a runner-up, and grain seeded from the name. JPEG for the card, an HTML that plays the intro (static clearing, numbers counting up, bars growing), and `--video` for a 6-second MP4.
+- `stanley-chart --kind wrapped`: the year-in-review card, made like Spotify Wrapped: few words, one huge number, a type picked from the numbers (The Breakout, The Late Bloomer, The Headliner, The Conversation Starter, The Bookmark, The Metronome, The Sniper, The Quiet Builder) that sets the whole colour scheme and the emoji, and a big shape seeded from the name, so no two cards look alike.
 - stanley router: year-in-review requests go to recap.
 
 ## 0.19.5 — 2026-11-28
