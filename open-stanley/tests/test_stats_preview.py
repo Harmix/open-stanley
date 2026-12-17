@@ -58,13 +58,24 @@ class ChartTests(unittest.TestCase):
     def test_chart_wrapped_card(self):
         with tempfile.TemporaryDirectory() as d:
             csv = Path(d) / "w.csv"
-            csv.write_text('name,value,group,display\nimpressions in 2026,303024,hero,\nvs. 2025,1890,stat,"+1,890%"\nposts,55,stat,\nFirst post line,114051,,\nSecond post line,39584,,\n')
+            csv.write_text('name,value,group,display\nimpressions in 2026,303024,hero,\nvs. 2025,1890,stat,"+1,890%"\nposts,55,stat,\nyoy,1890,meta,\nrecent_share,0.81,meta,\nFirst post line,114051,,\nSecond post line,39584,,\n')
             out = Path(d) / "w.png"
             r = subprocess.run([sys.executable, str(ROOT / "skills/stanley/scripts/stanley-chart"), str(csv), "--kind", "wrapped", "--title", "My 2026 on LinkedIn", "--note", "Before: 19 posts.", "--source", "LinkedIn analytics", "--out", str(out)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             html = out.with_suffix(".html").read_text()
-            for want in ("303,024", "+1,890%", "TOP POSTS", "114,051", "Before: 19 posts.", "made with Open Stanley"):
+            for want in ("303,024", "+1,890%", "Top posts", "114,051", "Before: 19 posts.", "made with Open Stanley", "The Breakout", "FM", "snow"):
                 self.assertIn(want, html)
+            for bad in ("\u2014", "\u00b7"):
+                self.assertNotIn(bad, html)
+
+    def test_wrapped_types_differ(self):
+        import importlib.machinery, importlib.util
+        loader = importlib.machinery.SourceFileLoader("stanley_chart", str(ROOT / "skills/stanley/scripts/stanley-chart"))
+        mod = importlib.util.module_from_spec(importlib.util.spec_from_loader("stanley_chart", loader)); loader.exec_module(mod)
+        self.assertEqual(mod.wrapped_type({"yoy": 1890, "posts": 55})[0], "breakout")
+        self.assertEqual(mod.wrapped_type({"impressions": 48000, "top_share": .6, "posts": 14})[0], "headliner")
+        self.assertEqual(mod.wrapped_type({"impressions": 9800, "posts": 6, "reactions": 150, "comments": 12})[0], "builder")
+        self.assertNotEqual(mod.fm(9800), mod.fm(303024))
 
     def test_chart_default_style_groups_targets_and_money_pattern(self):
         """The style the first user approved: portrait, paper, one colour per group with a legend, dashed targets, $750M not 750 $M."""

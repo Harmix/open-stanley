@@ -8,9 +8,12 @@ puts the company favicon on the tile (fetched from the public icon service at re
 inline SVG, no external assets) and a PNG when Playwright has a Chromium on this machine; the PNG is stripped of metadata.
 Used by the atlas skill for "map your vertical" posts, and by visuals for a ranked chart from the user's own numbers.
 
---kind wrapped: a year-in-review card (recap's Wrapped). CSV columns name,value,group[,display]: one row with group=hero is the big number
-(name is its caption), up to four rows with group=stat are the lines under it (`display` overrides the formatted value, e.g. "+1,890%"),
-every other row is a top post ranked by value (name = the post's first words).
+--kind wrapped: a year-in-review card (recap's Wrapped), in the Team Tuner style (night background, light static, a radio dial).
+CSV columns name,value,group[,display]: one row with group=hero is the big number (name is its caption), up to four rows with group=stat
+(`display` overrides the formatted value, e.g. "+1,890%"), rows with group=meta feed the type (yoy in percent, recent_share and
+top_share as 0-1, comments, reactions, saves, posts), every other row is a top post ranked by value. The type (emoji, name, accent
+colour), the "station" on the dial and the static's seed make every card different. The PNG is the still card; the HTML next to it
+plays the intro (static that clears, numbers counting up, bars growing).
 """
 import argparse, csv, sys
 from pathlib import Path
@@ -161,49 +164,142 @@ def build(rows, kind, title, subtitle, unit, source, note="", asof="", size="por
 {"".join(foot)}
 </svg></div>"""
 
-def build_wrapped(rows, title, subtitle, unit, source, asof="", note=""):
-    W, H, M = 1080, 1350, 64
-    hero = [r for r in rows if r["group"] == "hero"][:1]
+WRAPPED_TYPES = [
+    # key, emoji, name, accent, one line (format fields: yoy, posts, top, recent, ratio)
+    ("breakout", "\U0001F680", "The Breakout", "#f5b544", "Your reach grew {yoy} in one year."),
+    ("bloomer", "\U0001F331", "The Late Bloomer", "#3fb8a5", "{recent} of your year happened in the last three months."),
+    ("headliner", "\U0001F3A4", "The Headliner", "#ff7a59", "One post carried {top} of your whole year."),
+    ("starter", "\U0001F4AC", "The Conversation Starter", "#8fb4ff", "People didn't just react, they wrote back: {ratio} comments per reaction."),
+    ("bookmark", "\U0001F4CC", "The Bookmark", "#c7a6ff", "People saved your posts to come back to them."),
+    ("metronome", "\U0001F941", "The Metronome", "#9fd8c8", "{posts} posts. You showed up almost every week."),
+    ("sniper", "\U0001F3AF", "The Sniper", "#ff9f6b", "Few posts, and each one landed."),
+    ("builder", "\U0001F319", "The Quiet Builder", "#f4f1ea", "You posted when you had something to say."),
+]
+
+def wrapped_type(m):
+    """Pick the user's type from their year. m: impressions, yoy (pct), posts, top_share, recent_share, comments, reactions, saves."""
+    imp, posts = m.get("impressions", 0), max(1, m.get("posts", 0))
+    reac = max(1, m.get("reactions", 0))
+    score = {
+        "breakout": m.get("yoy", 0) / 1000,
+        "bloomer": (m.get("recent_share", 0) - .5) * 2.2,
+        "headliner": (m.get("top_share", 0) - .2) * 2.5,
+        "starter": (m.get("comments", 0) / reac - .1) * 8,
+        "bookmark": (m.get("saves", 0) / reac - .1) * 6,
+        "metronome": posts / 48 - .1,
+        "sniper": (imp / posts / 8000) if posts < 24 else 0,
+    }
+    ranked = sorted(score.items(), key=lambda kv: -kv[1])
+    first = ranked[0][0] if ranked[0][1] > .35 else "builder"
+    second = ranked[1][0] if first != "builder" and ranked[1][1] > .35 else ""
+    return first, second
+
+def fm(impressions):
+    """Your station: impressions on a log scale across the FM band, 1K -> 88.1, 1M -> 108.0."""
+    import math
+    x = min(1, max(0, (math.log10(max(1000, impressions)) - 3) / 3))
+    return round(88.1 + x * 19.9, 1)
+
+def build_wrapped(rows, title, subtitle, unit, source, asof="", note="", still=False):
+    """The year card, in the Team Tuner style: night background, light static, a radio dial, amber for the one thing that matters.
+    Each card differs by type (emoji, name, accent), station number and the static's seed."""
+    import hashlib, json
+    W, H = 1080, 1350
+    hero = ([r for r in rows if r["group"] == "hero"] or [{"name": "impressions", "value": 0, "display": ""}])[0]
     stats = [r for r in rows if r["group"] == "stat"][:4]
-    posts = [r for r in rows if r["group"] not in ("hero", "stat")]
-    posts.sort(key=lambda r: -r["value"]); posts = posts[:5]
-    out, y = [], M + 40
-    out.append(f'<text x="{M}" y="{y}" font-size="34" font-weight="700" fill="{INK}">{esc(title)}</text>'); y += 34
-    if subtitle:
-        out.append(f'<text x="{M}" y="{y+8}" font-size="22" fill="{MUTE}">{esc(subtitle)}</text>'); y += 30
-    if hero:
-        h = hero[0]; y += 150
-        out.append(f'<text x="{M-6}" y="{y}" font-size="168" font-weight="700" fill="{INK}" letter-spacing="-6">{esc(h["display"] or fmt(h["value"], unit))}</text>'); y += 72
-        out.append(f'<text x="{M}" y="{y}" font-size="30" fill="{INK}">{esc(h["name"])}</text>'); y += 30
-    y += 30
-    sx = M + max([len(st["display"] or fmt(st["value"], "")) for st in stats] or [0]) * 27 + 36
+    meta = {r["name"]: r["value"] for r in rows if r["group"] == "meta"}
+    posts = sorted([r for r in rows if r["group"] not in ("hero", "stat", "meta")], key=lambda r: -r["value"])[:5]
+    m = dict(meta); m["impressions"] = hero["value"]
+    if posts and hero["value"]: m.setdefault("top_share", posts[0]["value"] / hero["value"])
     for st in stats:
-        y += 58
-        out.append(f'<text x="{M}" y="{y}" font-size="46" font-weight="700" fill="{PALETTE[0]}">{esc(st["display"] or fmt(st["value"], ""))}</text>')
-        out.append(f'<text x="{sx}" y="{y}" font-size="26" fill="{INK}">{esc(st["name"])}</text>')
-    if posts:
-        y += 70
-        out.append(f'<text x="{M}" y="{y}" font-size="22" font-weight="700" fill="{MUTE}" letter-spacing="2">TOP POSTS</text>'); y += 22
-        mx = max(p["value"] for p in posts) or 1; bh = 26
-        for p in posts:
-            y += 16
-            label = p["name"] if len(p["name"]) <= 58 else p["name"][:56].rstrip() + "..."
-            out.append(f'<text x="{M}" y="{y+2}" font-size="21" fill="{INK}">{esc(label)}</text>'); y += 10
-            bw = max(4, (W - 2 * M - 170) * p["value"] / mx)
-            out.append(f'<rect x="{M}" y="{y}" width="{bw:.1f}" height="{bh}" fill="{PALETTE[0]}"/>')
-            out.append(f'<text x="{M+bw+12:.1f}" y="{y+bh-6}" font-size="20" fill="{INK}">{esc(p["display"] or fmt(p["value"], unit))}</text>'); y += bh + 14
-    if note:
-        ny = H - 100 - 30 * (len(wrap(note, 70)) - 1)
-        for ln in wrap(note, 70):
-            out.append(f'<text x="{M}" y="{ny}" font-size="24" fill="{INK}">{esc(ln)}</text>'); ny += 30
-    out.append(f'<text x="{M}" y="{H-58}" font-size="17" fill="{MUTE}">{esc(("Source: " + source) if source and not source.lower().startswith("source") else source)}</text>')
-    out.append(f'<text x="{M}" y="{H-30}" font-size="17" fill="{MUTE}">made with Open Stanley, github.com/Harmix/open-stanley</text>')
-    if asof: out.append(f'<text x="{W-M}" y="{H-30}" font-size="17" fill="{MUTE}" text-anchor="end">{esc(asof)}</text>')
-    return f"""<!doctype html><meta charset="utf-8"><title>{esc(title)}</title>{FONT_LINK}
-<style>body{{margin:0;background:{PAPER}}}.card{{width:{W}px;height:{H}px;position:relative;background:{PAPER};font-family:{FONT}}}svg text{{font-family:{FONT}}}</style>
-<div class="card"><svg width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
-{"".join(out)}
-</svg></div>"""
+        if st["name"].strip().lower() == "posts": m.setdefault("posts", st["value"])
+    key, second = wrapped_type(m)
+    T = {t[0]: t for t in WRAPPED_TYPES}
+    _, emoji, tname, accent, line = T[key]
+    pct = lambda v: f"{v * 100:.0f}%"
+    yoy = m.get("yoy", 0)
+    line = line.format(yoy=(f"{yoy / 100 + 1:.0f}x" if yoy >= 100 else f"{yoy:.0f}%"), posts=f"{m.get('posts', 0):.0f}",
+                       top=pct(m.get("top_share", 0)), recent=pct(m.get("recent_share", 0)),
+                       ratio=f"{m.get('comments', 0) / max(1, m.get('reactions', 1)):.2f}")
+    also = f"Also: {T[second][1]} {T[second][2]}" if second else ""
+    station = fm(hero["value"])
+    seed = int(hashlib.sha256((subtitle + title).encode()).hexdigest()[:6], 16) % 997
+    dial_p = (station - 88.1) / 19.9 * 100
+    hero_txt = hero["display"] or fmt(hero["value"], unit)
+    stat_html = "".join(f'<div><b class="num" data-v="{s["value"]}">{esc(s["display"] or fmt(s["value"], ""))}</b><span>{esc(s["name"])}</span></div>' for s in stats)
+    mx = max([p["value"] for p in posts] or [1]) or 1
+    post_html = "".join(
+        f'<div class="row{" me" if i == 0 else ""}"><span class="k">{esc(p["name"] if len(p["name"]) <= 64 else p["name"][:62].rstrip() + "...")}</span>'
+        f'<span class="track"><i style="--w:{p["value"] / mx * 100:.1f}%"></i></span><span class="n">{esc(p["display"] or fmt(p["value"], unit))}</span></div>'
+        for i, p in enumerate(posts))
+    ticks = "".join(f'<span>{f}</span>' for f in (88, 92, 96, 100, 104, 108))
+    src = ("Source: " + source) if source and not source.lower().startswith("source") else source
+    css = f"""
+:root{{--night:#141312;--card:#1e1d1b;--line:rgba(255,255,255,.1);--moon:#f4f1ea;--dim:rgba(244,241,234,.6);--acc:{accent};
+--sans:"Hanken Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}}
+*{{box-sizing:border-box}}body{{margin:0;background:var(--night)}}
+.card{{width:{W}px;height:{H}px;position:relative;overflow:hidden;background:var(--night);color:var(--moon);font:360 22px/1.4 var(--sans);padding:64px 72px}}
+.grain{{position:absolute;inset:0;width:100%;height:100%;opacity:.07;pointer-events:none;z-index:4}}
+#snow{{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:5;pointer-events:none;transition:opacity .9s ease}}
+.top{{display:flex;justify-content:space-between;align-items:baseline;font-size:22px}}.top b{{font-weight:500}}.top span{{color:var(--dim)}}
+.type{{display:flex;align-items:center;gap:22px;margin:44px 0 0}}
+.type .e{{font-size:76px;line-height:1;width:112px;height:112px;display:grid;place-items:center;border-radius:28px;background:var(--card);border:1px solid var(--line)}}
+.type h2{{margin:0;font:440 52px/1.02 var(--sans);letter-spacing:-1.4px;color:var(--acc)}}
+.type p{{margin:8px 0 0;color:var(--dim);font-size:22px}}
+.hero{{margin:40px 0 0}}
+.hero b{{display:block;font:440 156px/.9 var(--sans);letter-spacing:-6px;font-variant-numeric:tabular-nums}}
+.hero span{{display:block;margin-top:14px;color:var(--dim);font-size:24px}}
+.dial{{margin:30px 0 0}}
+.dial .fm{{font:600 17px var(--mono);color:var(--acc);letter-spacing:.04em}}
+.dial .tr{{position:relative;height:6px;border-radius:3px;background:#3a3631;margin:16px 0 10px}}
+.dial .tr i{{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--acc);width:var(--p)}}
+.dial .tr u{{position:absolute;top:50%;left:var(--p);width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--acc);border:4px solid var(--night);box-shadow:0 0 0 1px var(--acc)}}
+.dial .sc{{display:flex;justify-content:space-between;font:400 14px var(--mono);color:var(--dim)}}
+.stats{{display:grid;grid-template-columns:1fr 1fr;margin:34px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px}}
+.stats div{{padding:14px 24px;border-bottom:1px solid var(--line)}}.stats div:nth-child(odd){{border-right:1px solid var(--line)}}
+.stats div:nth-last-child(-n+2){{border-bottom:0}}
+.stats b{{display:block;font:440 40px/1.1 var(--sans);letter-spacing:-.8px;font-variant-numeric:tabular-nums}}.stats span{{color:var(--dim);font-size:19px}}
+.posts{{margin:30px 0 0}}.posts h3{{margin:0 0 10px;font:500 15px var(--mono);color:var(--dim);letter-spacing:.12em;text-transform:uppercase}}
+.row{{display:grid;grid-template-columns:1fr 108px;grid-template-rows:auto 18px;align-items:center;column-gap:16px;row-gap:2px;margin:0 0 8px;font-size:18px}}
+.row .k{{grid-column:1/-1;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.row .track{{height:10px;border-radius:5px;background:rgba(255,255,255,.07);overflow:hidden}}
+.row .track i{{display:block;height:100%;border-radius:5px;background:rgba(244,241,234,.38);width:var(--w);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}}
+.row .n{{text-align:right;font-variant-numeric:tabular-nums;font-size:17px;line-height:1;align-self:center}}
+.row.me .k{{color:var(--moon);font-weight:500}}.row.me .track i{{background:var(--acc)}}.row.me .n{{color:var(--acc);font-weight:600}}
+.note{{position:absolute;left:72px;right:72px;bottom:100px;font-size:19px;line-height:1.4;color:var(--moon)}}
+.note em{{font-style:normal;color:var(--acc)}}
+.foot{{position:absolute;left:72px;right:72px;bottom:52px;display:flex;justify-content:space-between;font:400 14px var(--mono);color:var(--dim)}}
+.anim .row .track i{{width:0}}.anim .type,.anim .hero,.anim .dial,.anim .stats,.anim .posts,.anim .note{{opacity:0;transform:translateY(8px)}}
+.in{{opacity:1!important;transform:none!important;transition:opacity .5s ease-out,transform .5s ease-out}}
+"""
+    grain = (f'<svg class="grain" xmlns="http://www.w3.org/2000/svg"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="{seed}" stitchTiles="stitch"/>'
+             f'<feColorMatrix values="0 0 0 0 1  0 0 0 0 .94  0 0 0 0 .86  0 0 0 1 0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>')
+    note_html = f'<div class="note">{esc(note)}</div>' if note else ""
+    body = f"""<div class="card{'' if still else ' anim'}" id="card">{grain}{'' if still else '<canvas id="snow"></canvas>'}
+<div class="top"><b>{esc(title)}</b><span>{esc(subtitle)}</span></div>
+<div class="type"><div class="e">{emoji}</div><div><h2>{esc(tname)}</h2><p>{esc(line)}{(" " + esc(also)) if also else ""}</p></div></div>
+<div class="hero"><b class="num" data-v="{hero['value']}" data-d="{esc(hero_txt)}">{esc(hero_txt)}</b><span>{esc(hero['name'])}</span></div>
+<div class="dial" style="--p:{dial_p:.1f}%"><div class="fm">TUNED TO {station} FM</div><div class="tr"><i></i><u></u></div><div class="sc">{ticks}</div></div>
+<div class="stats">{stat_html}</div>
+<div class="posts"><h3>Top posts</h3>{post_html}</div>
+{note_html}
+<div class="foot"><span>{esc(src)}{(", " + esc(asof)) if asof else ""}</span><span>made with Open Stanley</span></div>
+</div>"""
+    script = "" if still else """<script>
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const card=document.getElementById('card'),cv=document.getElementById('snow');
+function noise(c,level){const x=c.getContext('2d');let w=c.width=Math.ceil(c.clientWidth/3),h=c.height=Math.ceil(c.clientHeight/3),img=x.createImageData(w,h),alive=true;
+(function f(){if(!alive)return;const a=level(),d=img.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=v;d[i+1]=v*.94;d[i+2]=v*.86;d[i+3]=a*255}x.putImageData(img,0,0);requestAnimationFrame(f)})();return{stop(){alive=false}}}
+function count(el,ms){const v=+el.dataset.v,txt=el.textContent,dec=(txt.match(/\\.(\\d+)/)||['',''])[1].length,pre=txt.match(/^[^\\d]*/)[0],suf=txt.match(/[^\\d]*$/)[0],t0=performance.now();
+(function t(n){const p=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-p,3);el.textContent=pre+(v*e).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})+suf;if(p<1)requestAnimationFrame(t);else el.textContent=txt})(t0)}
+function play(){const parts=[...card.querySelectorAll('.type,.hero,.dial,.stats,.posts,.note')];
+parts.forEach((p,i)=>setTimeout(()=>{p.classList.add('in');p.querySelectorAll('.num').forEach(n=>count(n,1100));if(p.classList.contains('posts'))p.querySelectorAll('.track i').forEach(b=>b.style.width=b.style.getPropertyValue('--w'))},250+i*260));}
+if(reduced){card.classList.remove('anim');cv.remove()}else{let level=1;const s=noise(cv,()=>.55*level),t0=performance.now();
+setTimeout(()=>{const t1=performance.now();(function fd(n){level=Math.max(0,1-(n-t1)/900);if(level>0)requestAnimationFrame(fd);else{s.stop();cv.remove()}})(t1);play()},700)}
+</script>"""
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>{esc(title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>{css}</style></head><body>{body}{script}</body></html>"""
 
 def wrap(text, width):
     out, line = [], ""
@@ -252,6 +348,7 @@ def main():
     ap.add_argument("--asof", default="", help="printed bottom right, e.g. 'Data as of Nov 8, 2026'")
     ap.add_argument("--size", default="portrait", choices=["portrait", "landscape"], help="portrait 1080x1350 (feed) or landscape 1200x675")
     ap.add_argument("--logos", default="white", choices=["white", "keep"], help="white: logos drawn in white on the tile; keep: original colours")
+    ap.add_argument("--video", action="store_true", help="wrapped only: also record the intro (static, count-up, bars) as a 6-second MP4 for LinkedIn")
     a = ap.parse_args()
     if a.kind == "wrapped":
         wrows = []
@@ -260,7 +357,10 @@ def main():
                 try: wrows.append({"name": r["name"].strip(), "value": float(str(r["value"]).replace(",", "")), "group": (r.get("group") or "").strip().lower(), "display": (r.get("display") or "").strip()})
                 except (KeyError, ValueError): sys.exit(f"bad row {r}: need name,value,group[,display]")
         if not wrows: sys.exit("no rows")
-        render(build_wrapped(wrows, a.title, a.subtitle, a.unit, a.source, a.asof, a.note), a.out, "portrait"); return
+        args = (wrows, a.title, a.subtitle, a.unit, a.source, a.asof, a.note)
+        render(build_wrapped(*args, still=True), a.out, "portrait", save=build_wrapped(*args))
+        if a.video: record_video(Path(a.out).with_suffix(".html"), Path(a.out).with_suffix(".mp4"))
+        return
     rows = []
     with open(a.csv, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -276,8 +376,26 @@ def main():
     page = build(rows, a.kind, a.title, a.subtitle, a.unit, a.source, a.note, a.asof, a.size, a.logos)
     render(page, a.out, a.size)
 
-def render(page, out_path, size):
-    out = Path(out_path); html_path = out.with_suffix(".html"); html_path.write_text(page, encoding="utf-8")
+def record_video(html_path, mp4_path, seconds=6):
+    """Play the card's intro in Chromium, record it, and turn the WebM into an MP4 (needs ffmpeg)."""
+    import shutil, subprocess, tempfile
+    try:
+        from playwright.sync_api import sync_playwright
+        with tempfile.TemporaryDirectory() as d:
+            with sync_playwright() as p:
+                b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 1080, "height": 1350}, record_video_dir=d, record_video_size={"width": 1080, "height": 1350})
+                pg = ctx.new_page(); pg.goto(Path(html_path).resolve().as_uri()); pg.wait_for_timeout(seconds * 1000)
+                ctx.close(); b.close()
+            webm = next(Path(d).glob("*.webm"))
+            if not shutil.which("ffmpeg"): sys.exit(f"no ffmpeg: the recording is {webm}")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "0.5", "-i", str(webm), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", str(mp4_path)], check=True)
+        print(mp4_path)
+    except Exception as e:
+        print(f"no video: {type(e).__name__}: {e}")
+
+def render(page, out_path, size, save=None):
+    """Write `save` (or the page) as the HTML file and screenshot `page` to the PNG."""
+    out = Path(out_path); html_path = out.with_suffix(".html"); html_path.write_text(save or page, encoding="utf-8")
     try:
         from playwright.sync_api import sync_playwright
         with sync_playwright() as p:
@@ -286,7 +404,8 @@ def render(page, out_path, size):
             pg.set_content(page)
             try: pg.wait_for_load_state("networkidle", timeout=5000)   # the web font, when the machine can fetch it
             except Exception: pass
-            pg.locator(".card").screenshot(path=str(out)); b.close()
+            jpg = out.suffix.lower() in (".jpg", ".jpeg")   # the wrapped card's grain makes a PNG 8 MB; a JPEG at q92 is under 1 MB
+            pg.locator(".card").screenshot(path=str(out), **({"type": "jpeg", "quality": 92} if jpg else {})); b.close()
         strip_png_metadata(out)
         print(out)
     except Exception as e:
