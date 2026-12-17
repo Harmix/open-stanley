@@ -26,7 +26,7 @@ Before you start, connect what holds your week, because mining finds stories onl
 
 Then say: **"set up Stanley"**. It works out what it can from Claude's memory, your connected sources, your profiles and your machine (platforms, formats, languages, audience, how much your laptop can run) and asks you to correct one short proposal instead of a list of questions. Then it reads your last 40–60 posts through your browser, tells you your median engagement and why your top three posts worked, offers two or three strategies that fit (from creators who do it well, labelled tested or untested), proposes three lanes, builds a voice from your own words plus the changes the evidence supports, each tested as an experiment on your own posts, schedules the runs for your machine, and checks the whole setup before it says done.
 
-**New in 0.20: your year as one card.** After install, ask Claude "make my 2026 Wrapped". It reads your LinkedIn analytics for the year, finds your top posts, and gives you a card plus a draft post. No plugin? [Make it from the LinkedIn export](https://harmix.github.io/open-stanley/wrapped.html)..
+**New in 0.20: your year as one card.** After install, ask Claude "make my 2026 Wrapped". It reads your LinkedIn analytics for the year, finds your top posts, and gives you a card plus a draft post. No plugin? [Make it from the LinkedIn export](https://harmix.github.io/open-stanley/wrapped.html).
 
 ## Open Stanley vs the paid tools
 
