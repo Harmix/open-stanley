@@ -164,15 +164,15 @@ def build(rows, kind, title, subtitle, unit, source, note="", asof="", size="por
 </svg></div>"""
 
 WRAPPED_TYPES = [
-    # key, emoji, name, background, shape colour, ink
-    ("breakout", "\U0001F680", "The Breakout", "#FF5A1F", "#FFD43B", "#111111"),
-    ("bloomer", "\U0001F331", "The Late Bloomer", "#D4F54C", "#2F3FD1", "#111111"),
-    ("headliner", "\U0001F3A4", "The Headliner", "#FF4FA3", "#FFE600", "#111111"),
-    ("starter", "\U0001F4AC", "The Conversation Starter", "#3B5BFF", "#14206E", "#FFFFFF"),
-    ("bookmark", "\U0001F4CC", "The Bookmark", "#B8A8FF", "#FF5A1F", "#111111"),
-    ("metronome", "\U0001F941", "The Metronome", "#00C2A8", "#FFF27A", "#111111"),
-    ("sniper", "\U0001F3AF", "The Sniper", "#111111", "#FF3B3B", "#F6F2EA"),
-    ("builder", "\U0001F319", "The Quiet Builder", "#2A1760", "#5B3FD9", "#FFFFFF"),
+    # key, emoji, name, accent (text), three aurora colours
+    ("breakout", "\U0001F680", "The Breakout", "#FFC862", ("#FF5A3C", "#7B61FF", "#6EE7F9")),
+    ("bloomer", "\U0001F331", "The Late Bloomer", "#C6F45A", ("#2FD38A", "#2346FF", "#F2FF6E")),
+    ("headliner", "\U0001F3A4", "The Headliner", "#FF9CDE", ("#FF3E9A", "#FFD23F", "#7A2BFF")),
+    ("starter", "\U0001F4AC", "The Conversation Starter", "#9DC1FF", ("#2F6BFF", "#00E0C7", "#FF7AC8")),
+    ("bookmark", "\U0001F4CC", "The Bookmark", "#DCC3FF", ("#8A5CFF", "#FF7A59", "#FFC2E8")),
+    ("metronome", "\U0001F941", "The Metronome", "#86FFE4", ("#00BFA6", "#3B82F6", "#D9FF5B")),
+    ("sniper", "\U0001F3AF", "The Sniper", "#FF7A6B", ("#FF2E2E", "#FFB347", "#5B2BFF")),
+    ("builder", "\U0001F319", "The Quiet Builder", "#F1E6FF", ("#5B3FD9", "#1E90FF", "#FF9AE0")),
 ]
 
 def wrapped_type(m):
@@ -193,88 +193,101 @@ def wrapped_type(m):
 
 def short_num(v):
     """303024 -> 303K, 1250000 -> 1.3M, 892 -> 892."""
-    if v >= 1e6: s = f"{v / 1e6:.1f}".rstrip("0").rstrip(".") + "M"
-    elif v >= 1e4: s = f"{v / 1e3:.0f}K"
-    elif v >= 1e3: s = f"{v / 1e3:.1f}".rstrip("0").rstrip(".") + "K"
-    else: s = f"{v:.0f}"
-    return s
+    if v >= 1e6: return f"{v / 1e6:.1f}".rstrip("0").rstrip(".") + "M"
+    if v >= 1e4: return f"{v / 1e3:.0f}K"
+    if v >= 1e3: return f"{v / 1e3:.1f}".rstrip("0").rstrip(".") + "K"
+    return f"{v:.0f}"
 
-def wrapped_shape(seed, W, H, color):
-    """One big shape, different for every seed: a starburst, a flower or a wavy blob, partly off the card."""
-    import math, random
-    r = random.Random(seed)
-    kind = ["burst", "flower", "blob"][seed % 3]
-    cx, cy = W * r.uniform(.62, .80), H * r.uniform(.30, .40)
-    R = W * r.uniform(.42, .50)
-    rot = r.uniform(0, math.pi)
-    pts = []
-    if kind == "burst":
-        n = r.randint(12, 20); inner = r.uniform(.68, .80)
-        for i in range(2 * n):
-            a = rot + math.pi * i / n; rr = R if i % 2 == 0 else R * inner
-            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
-        d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " Z"
-    else:
-        n = 360; k = r.randint(5, 9) if kind == "flower" else r.randint(3, 5); amp = r.uniform(.12, .2) if kind == "flower" else r.uniform(.06, .1)
-        ph = r.uniform(0, 6.28); k2 = k + r.randint(1, 3)
-        for i in range(n):
-            a = 2 * math.pi * i / n
-            rr = R * (1 + amp * (math.sin(k * a + ph) if kind == "blob" else abs(math.sin(k * a / 2 + ph)) * 2 - 1) + (.04 * math.sin(k2 * a) if kind == "blob" else 0))
-            pts.append((cx + rr * math.cos(a + rot), cy + rr * math.sin(a + rot)))
-        d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts) + " Z"
-    return f'<path d="{d}" fill="{color}"/>', (cx, cy)
+def wrapped_line(key, m, year):
+    """The one sentence under the big number, with the numbers in bold. Plain words, one fact."""
+    posts = "%d" % m.get("posts", 0)
+    x = "%dx" % round(m.get("yoy", 0) / 100 + 1)
+    recent = "%d%%" % round(m.get("recent_share", 0) * 100)
+    top = "%d%%" % round(m.get("top_share", 0) * 100)
+    comments = "{:,.0f}".format(m.get("comments", 0))
+    saves = "{:,.0f}".format(m.get("saves", 0))
+    lines = {
+        "breakout": "That's <b>%s</b> more than in %d." % (x, year - 1),
+        "bloomer": "<b>%s</b> of it came in the last 3 months." % recent,
+        "headliner": "One post brought <b>%s</b> of it." % top,
+        "starter": "And <b>%s</b> comments from real people." % comments,
+        "bookmark": "People saved my posts <b>%s</b> times." % saves,
+        "metronome": "From <b>%s</b> posts, almost one every week." % posts,
+        "sniper": "From only <b>%s</b> posts." % posts,
+    }
+    return lines.get(key, "From <b>%s</b> posts." % posts)
+
+def wrapped_aurora(seed, colors, W, H):
+    """Soft blurred blobs at the top and a little at the bottom, placed from the seed, so every card glows differently."""
+    import random
+    r = random.Random(seed); out = []
+    for i in range(7):
+        c = colors[i % 3]
+        top = i < 5
+        x = r.uniform(-.1, 1.1) * W; y = (r.uniform(-.16, .08) if top else r.uniform(.99, 1.1)) * H
+        rx = r.uniform(.22, .42) * W; ry = rx * r.uniform(.45, .8)
+        out.append(f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" fill="{c}" opacity="{r.uniform(.75, 1):.2f}" transform="rotate({r.uniform(-30, 30):.0f} {x:.0f} {y:.0f})"/>')
+    return "".join(out)
 
 def build_wrapped(rows, title, subtitle, unit, source, asof="", note="", still=True):
-    """The year card, in the spirit of Spotify Wrapped: one full-bleed colour scheme per type, one big shape, very few words.
-    The type sets the colours and emoji; the name seeds the shape, so no two cards look alike."""
-    import hashlib
+    """The year card, made like Spotify Wrapped 2025: dark grain, a soft aurora in the type's colours, one accent colour,
+    one giant number, one sentence, the top three posts. "LinkedIn Wrapped" is the first thing you read.
+    The type sets the colours and emoji; the name moves the aurora, so no two cards look alike."""
+    import hashlib, re as _re
     W, H = 1080, 1350
     hero = ([r for r in rows if r["group"] == "hero"] or [{"name": "impressions", "value": 0, "display": ""}])[0]
-    stats = [r for r in rows if r["group"] == "stat"][:3]
+    stats = [r for r in rows if r["group"] == "stat"]
     meta = {r["name"]: r["value"] for r in rows if r["group"] == "meta"}
-    posts = sorted([r for r in rows if r["group"] not in ("hero", "stat", "meta")], key=lambda r: -r["value"])[:5]
+    posts = sorted([r for r in rows if r["group"] not in ("hero", "stat", "meta")], key=lambda r: -r["value"])[:3]
     m = dict(meta); m["impressions"] = hero["value"]
     if posts and hero["value"]: m.setdefault("top_share", posts[0]["value"] / hero["value"])
     for st in stats:
         if st["name"].strip().lower() == "posts": m.setdefault("posts", st["value"])
     key = wrapped_type(m)
-    _, emoji, tname, bg, shape_c, ink = {t[0]: t for t in WRAPPED_TYPES}[key]
+    _, emoji, tname, accent, aur = {t[0]: t for t in WRAPPED_TYPES}[key]
+    mt = _re.search(r"20\d\d", title or ""); year = int(mt.group(0)) if mt else 2026
     seed = int(hashlib.sha256((subtitle or title).encode()).hexdigest()[:8], 16)
-    shape, (cx, cy) = wrapped_shape(seed, W, H, shape_c)
-    def short(t, n=26):
+    def short(t, n=30):
         t = t.strip()
         return t if len(t) <= n else t[:n].rsplit(" ", 1)[0].rstrip(",.:;") + "..."
     post_html = "".join(f'<li><b>{i + 1}</b><span>{esc(short(p["name"]))}</span></li>' for i, p in enumerate(posts))
-    stat_html = "".join(f'<li><span>{esc(s["name"])}</span><b>{esc(s["display"] or short_num(s["value"]))}</b></li>' for s in stats)
-    big = hero["display"] or short_num(hero["value"])
-    tsize = 150 if len(tname) <= 16 else 118
+    big = hero["display"] or f'{hero["value"]:,.0f}'
+    bigsize = int(min(230, 940 / (len(big) * .8)))
+    line = wrapped_line(key, m, year)
     css = f"""
-*{{box-sizing:border-box}}body{{margin:0;background:{bg}}}
-.card{{width:{W}px;height:{H}px;position:relative;overflow:hidden;background:{bg};color:{ink};font-family:"Archivo","Arial Narrow",Helvetica,Arial,sans-serif;
-display:flex;flex-direction:column;padding:64px 72px}}
-.card>*{{position:relative}}
-svg.bg{{position:absolute;inset:0}}
-.emoji{{position:absolute;left:{cx - 90:.0f}px;top:{cy - 95:.0f}px;font-size:180px;line-height:1;transform:rotate({(seed % 30) - 15}deg)}}
-.head{{display:flex;justify-content:space-between;align-items:baseline;font:800 34px/1 "Archivo";letter-spacing:-.5px}}.head span{{font-size:26px;opacity:.85}}
-.sp{{flex:1}}
-.type{{font:900 {tsize}px/.86 "Archivo";font-stretch:62%;text-transform:uppercase;letter-spacing:-1px;margin:0 0 30px -4px}}
-.big{{font:900 290px/.8 "Archivo";font-stretch:72%;letter-spacing:-6px;margin-left:-8px}}
-.cap{{font:700 36px/1 "Archivo";margin:22px 0 0}}
-.cols{{display:grid;grid-template-columns:1.35fr 1fr;gap:40px;margin-top:56px}}
-.cols h3{{margin:0 0 14px;font:800 24px/1 "Archivo";text-transform:uppercase;letter-spacing:1px;opacity:.75}}
-ol,ul{{list-style:none;margin:0;padding:0}}
-ol li{{display:flex;gap:16px;font:700 30px/1.38 "Archivo";white-space:nowrap}}ol li b{{font-weight:900;width:22px}}
-ul li{{display:flex;justify-content:space-between;align-items:baseline;font:700 30px/1.38 "Archivo"}}ul li b{{font:900 36px/1.15 "Archivo"}}
+*{{box-sizing:border-box}}body{{margin:0;background:#121212}}
+.card{{width:{W}px;height:{H}px;position:relative;overflow:hidden;background:#121212;color:{accent};font-family:"Archivo","Arial Black",Helvetica,sans-serif;text-align:center}}
+svg.fx{{position:absolute;inset:0}}
+.in{{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:0 64px}}
+.brand{{margin-top:300px;font:900 64px/1 "Archivo";font-stretch:125%;letter-spacing:-1.5px;color:#fff}}
+.brand span{{color:{accent}}}
+.type{{margin-top:26px;font:800 40px/1 "Archivo";font-stretch:112%;letter-spacing:-.5px;color:#fff;display:flex;align-items:center;gap:14px}}
+.type i{{font-style:normal;font-size:46px}}
+.lab{{margin-top:86px;font:800 44px/1 "Archivo";font-stretch:125%;letter-spacing:-.5px}}
+.big{{margin-top:22px;font:900 {bigsize}px/.9 "Archivo";font-stretch:125%;letter-spacing:-4px;text-shadow:0 0 60px {accent}66}}
+.line{{margin-top:34px;font:500 40px/1.3 "Archivo";font-stretch:100%;color:#fff}}.line b{{color:{accent};font-weight:800}}
+.top{{margin-top:70px;width:100%;max-width:820px;text-align:left}}
+.top h3{{margin:0 0 14px;font:800 30px/1 "Archivo";font-stretch:125%;color:#fff;opacity:.8}}
+.top ol{{list-style:none;margin:0;padding:0}}
+.top li{{display:flex;gap:22px;font:700 40px/1.35 "Archivo";color:#fff;white-space:nowrap}}.top li b{{color:{accent};font-weight:900;width:30px}}
+.foot{{position:absolute;left:64px;right:64px;bottom:54px;display:flex;justify-content:space-between;align-items:center;font:800 28px/1 "Archivo";font-stretch:112%;letter-spacing:.3px;text-transform:uppercase}}
+.foot .os{{display:flex;align-items:center;gap:14px;color:#fff;text-transform:none;font-stretch:100%}}
+.foot .os i{{width:52px;height:52px;border-radius:50%;background:{accent};color:#121212;display:grid;place-items:center;font:900 26px/1 "Archivo";font-style:normal}}
 """
-    body = f"""<div class="card"><svg class="bg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">{shape}</svg>
-<div class="emoji">{emoji}</div>
-<div class="head">{esc(title)}<span>open-stanley</span></div>
-<div class="sp"></div>
-<div class="type">{esc(tname)}</div>
-<div class="big">{esc(big)}</div><div class="cap">{esc(hero["name"])}</div>
-<div class="cols"><div><h3>Top posts</h3><ol>{post_html}</ol></div><div><h3>The year</h3><ul>{stat_html}</ul></div></div>
-</div>"""
-    return f"""<!doctype html><html><head><meta charset="utf-8"><title>{esc(title)}</title>
+    fx = f"""<svg class="fx" width="{W}" height="{H}" viewBox="0 0 {W} {H}" xmlns="http://www.w3.org/2000/svg">
+<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="{seed % 997}" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter></defs>
+<g filter="url(#blur)">{wrapped_aurora(seed, aur, W, H)}</g>
+<rect width="{W}" height="{H}" filter="url(#grain)" opacity=".16" style="mix-blend-mode:overlay"/></svg>"""
+    body = f"""<div class="card">{fx}<div class="in">
+<div class="brand">LinkedIn Wrapped <span>{year}</span></div>
+<div class="type"><i>{emoji}</i>{esc(tname)}</div>
+<div class="lab">My impressions</div>
+<div class="big">{esc(big)}</div>
+<div class="line">{line}</div>
+<div class="top"><h3>My top posts</h3><ol>{post_html}</ol></div>
+</div><div class="foot"><span class="os"><i>OS</i>Open Stanley</span><span>harmix.github.io/open-stanley</span></div></div>"""
+    return f"""<!doctype html><html><head><meta charset="utf-8"><title>LinkedIn Wrapped {year}</title>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
 <style>{css}</style></head><body>{body}</body></html>"""
 

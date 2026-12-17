@@ -63,7 +63,7 @@ class ChartTests(unittest.TestCase):
             r = subprocess.run([sys.executable, str(ROOT / "skills/stanley/scripts/stanley-chart"), str(csv), "--kind", "wrapped", "--title", "My 2026 on LinkedIn", "--note", "Before: 19 posts.", "--source", "LinkedIn analytics", "--out", str(out)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             html = out.with_suffix(".html").read_text()
-            for want in ("303K", "+1,890%", "Top posts", "First post line", "The Breakout", "open-stanley"):
+            for want in ("LinkedIn Wrapped", "303,024", "20x", "My top posts", "First post line", "The Breakout", "open-stanley"):
                 self.assertIn(want, html)
             for bad in ("\u2014", "\u00b7"):
                 self.assertNotIn(bad, html)
@@ -76,7 +76,7 @@ class ChartTests(unittest.TestCase):
         self.assertEqual(mod.wrapped_type({"impressions": 48000, "top_share": .6, "posts": 14}), "headliner")
         self.assertEqual(mod.wrapped_type({"impressions": 9800, "posts": 6, "reactions": 150, "comments": 12}), "builder")
         self.assertEqual(mod.short_num(303024), "303K")
-        self.assertNotEqual(mod.wrapped_shape(1, 1080, 1350, "#000")[0], mod.wrapped_shape(2, 1080, 1350, "#000")[0])
+        self.assertNotEqual(mod.wrapped_aurora(1, ("#000", "#111", "#222"), 1080, 1350), mod.wrapped_aurora(2, ("#000", "#111", "#222"), 1080, 1350))
 
     def test_chart_default_style_groups_targets_and_money_pattern(self):
         """The style the first user approved: portrait, paper, one colour per group with a legend, dashed targets, $750M not 750 $M."""
