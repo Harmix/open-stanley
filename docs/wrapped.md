@@ -8,7 +8,7 @@ description: "Make a Wrapped card of your 2026 on LinkedIn (impressions, followe
 
 Spotify has Wrapped. LinkedIn doesn't, but it gives you all the numbers. This page turns them into one card you can post, with your type for the year, for free.
 
-![One founder's 2026 on LinkedIn: The Breakout, 303K impressions](wrapped-example.jpg)
+<img class="shot" src="{{ '/wrapped-example.jpg' | relative_url }}" alt="One founder's 2026 on LinkedIn: The Breakout, 303,024 impressions" style="max-width:420px">
 
 ## <svg class="orange" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.5 6 .9-4.4 4.2 1 6-5.3-2.8-5.3 2.8 1-6L3.3 9.4l6-.9z"/></svg>Your type
 
