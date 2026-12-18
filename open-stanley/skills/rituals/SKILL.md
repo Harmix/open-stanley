@@ -45,6 +45,18 @@ Two changes at most, and none applied without a yes.
 
 From `ledger/posts.jsonl`, find the top 3 posts by engagement relative to the median. For each, name the *shape* that worked (a hand-over-the-system how-to; a claim about the future; a story with a number) and find a fresh story that fits the same shape. Draft one, labelled as a repackage so the audit's self-overlap check is expected. Don't re-post the same lesson; re-use the shape.
 
+## Second wave (inside Repackage)
+
+The paid tools now reschedule a user's best old posts as plain reposts. A plain repost of the user's best post was tested on 2026-11-27 and added +72 impressions in four days on a post at 113,910, so the default here is the stronger move above: same shape, new story. Offer a plain repost only for a post older than 60 days whose followers-gained number (from `stanley-stats`, "posts that brought followers") is in the top three, and only as one line in the recap, never as a scheduled habit.
+
+## Interview (on demand, or when the story pool is thin)
+
+The Soapbox asks one question; some users talk more freely when they are interviewed. When the user says "interview me", "ask me questions", or `stories/` has fewer than three fresh stories on a Sunday, run a short interview in chat (or by voice note, one question per message): five to seven questions, one at a time, each built on the last answer, starting from something concrete in their week (a call in the calendar, a metric that moved, a decision in a meeting summary). Ask for the example, the number and the moment it changed, not for opinions. Save the whole exchange as one story per idea worth a post (`stories/<date>-<slug>.md`, `source: interview`, the user's own words quoted), then draft up to three posts from it through `write`. The user's answers are the receipts; nothing goes in a draft that they did not say.
+
+## Calendar (weekly, and on request)
+
+At the end of the Sunday run, and whenever the user asks "what's scheduled" or "show my calendar", run `stanley-vault calendar` and hand over the HTML it writes (`drafts/calendar.html`): what went out with its impressions, what is scheduled, and the drafts that are ready but have no slot. Say in one line which days are empty this week against the cadence in `strategy.md`.
+
 ## Orbit (monthly)
 
 From `ledger/posts.jsonl`, `ledger/comments.jsonl`, and the recap pulls: the 5–8 people who engaged most often, with role, what they engaged with, and any open thread with them. Suggest at most two actions (reply to an open thread; comment on something they posted this week that fits a lane). This is relationship data; never DM on the user's behalf.

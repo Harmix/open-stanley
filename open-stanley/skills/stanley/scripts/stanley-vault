@@ -18,7 +18,8 @@ Commands
   drafts-due [--json]           scheduled drafts whose time has passed and that have no ledger row yet
   decision-add --job J --candidates JSON [--chosen S ...] [--rule R]   why a run picked what it picked (ledger/decisions.jsonl)
   verdict-add --kind draft|comment|target|question --ref X --verdict good|bad|edited|held|skipped|posted [--reason R]   the user's reaction (ledger/verdicts.jsonl)
-  metrics-add --url U --bucket 1h|24h|7d --impressions N --reactions N --comments N --reposts N [--saves N]
+  metrics-add --url U --bucket 1h|24h|7d --impressions N --reactions N --comments N --reposts N [--saves N] [--followers N --profile-views N --link-clicks N]
+  calendar [--weeks-back 2 --weeks-ahead 4]   HTML content calendar of posted, scheduled and ready drafts
   comment-add --platform P --url U --text-file F --verified SEEN | --skipped --reason R   (a posted comment needs --verified, see references/verify-live.md)
   diff-add --draft-file D --final-file F --platform P [--kind post|comment]
   stories-index                 rebuild stories/index.md from the story files' frontmatter
@@ -211,6 +212,8 @@ def cmd_metrics_add(a):
             m = {"impressions": a.impressions, "reactions": a.reactions, "comments": a.comments, "reposts": a.reposts, "saves": a.saves, "at": now()}
             rt = {k: getattr(a, k) for k in ("like", "celebrate", "support", "love", "insight", "funny") if getattr(a, k)}
             if rt: m["reaction_types"] = rt
+            for k in ("followers", "profile_views", "link_clicks"):
+                if getattr(a, k): m[k] = getattr(a, k)
             r.setdefault("metrics", {})[a.bucket] = m
             hit = True
     if not hit: sys.exit("no ledger post with that url")
@@ -227,7 +230,7 @@ def cmd_comment_add(a):
     text = Path(a.text_file).read_text(encoding="utf-8")
     append(v, "ledger/comments.jsonl", {"platform": a.platform, "url": a.url, "date": now()[:10], "text": text,
                                         "skipped": bool(a.skipped), "reason": a.reason or "", "reply_to": a.reply_to or "",
-                                        "kind": "reply" if a.reply_to else "comment", "verified": a.verified or ""})
+                                        "kind": a.kind or ("reply" if a.reply_to else "comment"), "verified": a.verified or ""})
     print("ok")
 
 def cmd_diff_add(a):
@@ -496,6 +499,60 @@ def cmd_drafts_due(a):
         print(f"DUE {d['scheduled_for']}  {d['draft']}\n  hook: {d['hook'][:100]}\n  post-add --platform linkedin --url <live url> --text-file drafts/{d['draft']} --from-meta drafts/{d['meta']} --via reconciled")
     if not due: print("no scheduled drafts past their time without a ledger row")
 
+def cmd_calendar(a):
+    """Week rows, Monday to Sunday: what went out (from the ledger), what is scheduled (drafts with status: scheduled), and the
+    drafts that are ready but have no slot. One self-contained HTML file the user opens in a browser; nothing is posted or moved."""
+    import html as H
+    v = resolve(a.vault)
+    today = dt.date.today(); start = today - dt.timedelta(days=today.weekday() + 7 * a.weeks_back); end = start + dt.timedelta(weeks=a.weeks_back + a.weeks_ahead + 1)
+    cells = {}
+    for p in read_jsonl(v, "ledger/posts.jsonl"):
+        try: d = dt.date.fromisoformat(str(p.get("date", ""))[:10])
+        except ValueError: continue
+        if not (start <= d < end): continue
+        imp = None
+        for b in ("7d", "24h", "1h"):
+            if isinstance((p.get("metrics") or {}).get(b), dict): imp = p["metrics"][b].get("impressions"); break
+        cells.setdefault(d, []).append(("posted" if p.get("kind", "post") != "repost" else "repost", p.get("platform", ""), p.get("hook") or "", p.get("url"), imp))
+    ready = []
+    for j in load_meta(v):
+        hook = j["_draft"].read_text(encoding="utf-8").strip().split("\n")[0] if j["_draft"].exists() else j["_draft"].name
+        if j.get("status") == "scheduled" and j.get("scheduled_for"):
+            try: d = dt.date.fromisoformat(str(j["scheduled_for"])[:10])
+            except ValueError: continue
+            if start <= d < end: cells.setdefault(d, []).append(("scheduled", j.get("platform", "linkedin"), hook, None, str(j["scheduled_for"])[11:16]))
+        elif j.get("status") in (None, "draft", "ready", "approved"):
+            ready.append((j.get("platform", "linkedin"), hook, j["_draft"].name))
+    rows = []
+    d = start
+    while d < end:
+        tds = []
+        for i in range(7):
+            day = d + dt.timedelta(days=i); items = []
+            for kind, plat, hook, url, extra in cells.get(day, []):
+                plat = "+".join(plat) if isinstance(plat, (list, tuple)) else str(plat or "")
+                label = H.escape(hook[:70]) + ("..." if len(hook) > 70 else "")
+                if url: label = f'<a href="{H.escape(url)}">{label}</a>'
+                note = (f"{extra:,} imp" if isinstance(extra, int) else (extra or "")) if extra else ""
+                items.append(f'<div class="it {kind}"><b>{H.escape(plat[:2].upper())}</b> {label}<i>{H.escape(str(note))}</i></div>')
+            cls = "today" if day == today else ("past" if day < today else "")
+            tds.append(f'<td class="{cls}"><span class="d">{day.strftime("%b %-d")}</span>{"".join(items)}</td>')
+        rows.append("<tr>" + "".join(tds) + "</tr>"); d += dt.timedelta(weeks=1)
+    ready = [("+".join(p) if isinstance(p, (list, tuple)) else str(p or ""), h, f) for p, h, f in ready]
+    ready_html = "".join(f'<li><b>{H.escape(p[:2].upper())}</b> {H.escape(h[:90])} <code>{H.escape(f)}</code></li>' for p, h, f in ready) or "<li>none</li>"
+    page = f"""<!doctype html><meta charset="utf-8"><title>Content calendar</title>
+<style>body{{font:15px/1.4 system-ui,sans-serif;margin:24px;color:#1b1b1b;background:#fafaf8}}h1{{font-size:22px;margin:0 0 4px}}p.k{{color:#666;margin:0 0 16px}}
+table{{border-collapse:collapse;width:100%;table-layout:fixed}}th{{text-align:left;font-size:13px;color:#666;padding:6px}}td{{vertical-align:top;border:1px solid #e3e1dc;padding:6px;height:92px;background:#fff}}
+td.past{{background:#f4f3f0}}td.today{{outline:2px solid #0a66c2}}.d{{font-size:12px;color:#888}}.it{{font-size:13px;margin:4px 0;padding:4px 6px;border-radius:6px}}
+.it b{{font-size:11px;margin-right:4px}}.it i{{display:block;font-style:normal;font-size:11px;color:#666}}.posted{{background:#e8f1fb}}.repost{{background:#eee}}.scheduled{{background:#fff1d6}}
+a{{color:inherit}}ul{{padding-left:18px}}code{{font-size:12px;color:#888}}</style>
+<h1>Content calendar</h1><p class="k">Blue: posted (impressions from the ledger). Yellow: scheduled. Grey: reposts. Made {today.isoformat()}.</p>
+<table><tr>{"".join(f"<th>{x}</th>" for x in ("Mon","Tue","Wed","Thu","Fri","Sat","Sun"))}</tr>{"".join(rows)}</table>
+<h2 style="font-size:17px;margin-top:22px">Ready, no slot yet</h2><ul>{ready_html}</ul>"""
+    out = v / a.out; out.parent.mkdir(parents=True, exist_ok=True); out.write_text(page, encoding="utf-8")
+    n_sched = sum(1 for xs in cells.values() for x in xs if x[0] == "scheduled"); n_post = sum(1 for xs in cells.values() for x in xs if x[0] == "posted")
+    print(f"{out}  ({n_post} posted, {n_sched} scheduled, {len(ready)} ready without a slot)")
+
 def _milestone_lists(text):
     """Read `- milestones:` and `- milestones_done:` from strategy.md. Only the numbers before any '(' or '#' count,
     so a note such as '(100K crossed on 11-07, one post for it)' never marks 100000 done."""
@@ -554,8 +611,12 @@ def main():
     p = sp.add_parser("metrics-add"); p.add_argument("--url", required=True); p.add_argument("--bucket", required=True, choices=["1h", "24h", "7d"]);
     for k in ("impressions", "reactions", "comments", "reposts", "saves"): p.add_argument("--" + k, type=int, default=0)
     for k in ("like", "celebrate", "support", "love", "insight", "funny"): p.add_argument("--" + k, type=int, default=0, help="reaction-type count from the post page")
+    p.add_argument("--followers", type=int, default=0, help="followers gained from this post (LinkedIn post analytics)")
+    p.add_argument("--profile-views", dest="profile_views", type=int, default=0, help="profile viewers from this post")
+    p.add_argument("--link-clicks", dest="link_clicks", type=int, default=0, help="link clicks on this post")
     p.set_defaults(f=cmd_metrics_add)
-    p = sp.add_parser("comment-add"); p.add_argument("--platform", required=True); p.add_argument("--url", required=True); p.add_argument("--text-file", required=True); p.add_argument("--skipped", action="store_true"); p.add_argument("--reason"); p.add_argument("--reply-to", help="URL of the comment/reply this answers (marks it kind=reply)"); p.add_argument("--verified", help="what you saw after reloading the post: the comment under the user's name (required unless --skipped)"); p.set_defaults(f=cmd_comment_add)
+    p = sp.add_parser("calendar", help="an HTML content calendar: published posts, scheduled drafts, ready drafts"); p.add_argument("--weeks-back", type=int, default=2); p.add_argument("--weeks-ahead", type=int, default=4); p.add_argument("--out", default="drafts/calendar.html"); p.set_defaults(f=cmd_calendar)
+    p = sp.add_parser("comment-add"); p.add_argument("--platform", required=True); p.add_argument("--url", required=True); p.add_argument("--text-file", required=True); p.add_argument("--skipped", action="store_true"); p.add_argument("--reason"); p.add_argument("--reply-to", help="URL of the comment/reply this answers (marks it kind=reply)"); p.add_argument("--kind", choices=["comment", "reply", "dm"], help="dm: a message sent after a comment-keyword (url = the person's profile or thread)"); p.add_argument("--verified", help="what you saw after reloading the post: the comment under the user's name (required unless --skipped)"); p.set_defaults(f=cmd_comment_add)
     p = sp.add_parser("diff-add"); p.add_argument("--draft-file", required=True); p.add_argument("--final-file", required=True); p.add_argument("--platform", required=True); p.add_argument("--kind", default="post"); p.set_defaults(f=cmd_diff_add)
     p = sp.add_parser("stories-index"); p.set_defaults(f=cmd_stories_index)
     p = sp.add_parser("snapshot"); p.set_defaults(f=cmd_snapshot)

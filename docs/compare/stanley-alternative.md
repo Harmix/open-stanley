@@ -21,7 +21,9 @@ I paid for Stanley. I built Open Stanley because of what it could not do for me.
 | Learns from edits | "Learns your voice" | Stores every draft→final diff; the same edit twice becomes a rule you can read |
 | Audit for AI tells | Per-platform quality checks | A linter for the measured 2026 demotion signals, plus a landing scorecard; [try it in the browser](../audit.html) |
 | Experiments | No | Each post carries an arm; the ledger reports lifts by lane, shape and hook |
-| Analytics | SQL over your metrics, follower counts, streaks | Nightly recap through your browser, medians and lifts from your own ledger |
+| Analytics | SQL over your metrics, follower counts, streaks, best time to post | Nightly recap through your browser, medians and lifts from your own ledger, best day and time from your own posts, which posts brought followers |
+| Calendar | Day, week and month views | `stanley-vault calendar`: posted, scheduled and ready drafts on one page |
+| Year in review | Stanley Wrapped (Dec 2026) | LinkedIn Wrapped: a card per type, and a free version that needs no install |
 | Media | URL staging, generated diagrams, code-rendered carousels | Preview cards, charts from your numbers, PDF carousels, real screenshots; no image model by default |
 | Setup | Text a number | Install the plugin, say "set up Stanley", pick a folder |
 

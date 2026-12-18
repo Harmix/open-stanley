@@ -2,6 +2,16 @@
 
 All notable changes to this plugin. Versions follow semver: MAJOR for a change that breaks the vault format or a skill's contract, MINOR for a new skill/script/rule set, PATCH for rule tweaks and fixes. Users only receive updates when `version` in `.claude-plugin/plugin.json` is bumped; the marketplace entry and this file must carry the same number (enforced by `tests/test_plugin_structure.py`).
 
+## 0.21.0 — 2026-12-18
+
+Checked against what Stanley, Taplio, Eden and Supergrow shipped this autumn; the parts that help a founder are here now, done the plugin's way.
+
+- `stanley-vault calendar`: an HTML content calendar (week rows) of what went out with its impressions, what is scheduled, and the drafts that are ready with no slot. The Sunday run ends with it.
+- `stanley-stats`: "by day and time posted" (read from LinkedIn and X post ids, so old posts count without tagging) and "posts that brought followers".
+- `metrics-add --followers --profile-views --link-clicks`: the per-post numbers LinkedIn's post analytics shows; recap reads them at the 7-day pull.
+- rituals: Interview (five to seven questions, one at a time, about the user's real week; the answers become stories and up to three drafts), Second wave (the evidence for plain reposts of old winners is weak here, so the default stays a new story in the winning shape), Calendar.
+- recap: comment-keyword replies. When a post asks people to comment a word for a resource, recap lists who did and sends the user's message after a yes, at most 20 a day, each verified; `comment-add --kind dm`.
+
 ## 0.20.0 — 2026-12-17
 
 Wrapped: your year on LinkedIn as one card you can post.

@@ -33,6 +33,23 @@ class VaultTests(unittest.TestCase):
         self.assertEqual(self.v("milestone-check", "--mark-done", "100000").returncode, 0)
         r = self.v("milestone-check", "--impressions-90d", "109450")
         self.assertEqual(r.returncode, 0); self.assertIn("next 250,000", r.stdout)
+    def test_calendar_and_follower_metrics(self):
+        t = self.d / "t.md"; t.write_text("A hook line\n\nbody")
+        url = "https://www.linkedin.com/feed/update/urn:li:activity:7539569194435141632/"
+        r = self.v("post-add", "--platform", "linkedin", "--url", url, "--text-file", str(t), "--via", "manual"); self.assertEqual(r.returncode, 0, r.stderr)
+        r = self.v("metrics-add", "--url", url, "--bucket", "7d", "--impressions", "900", "--followers", "4", "--link-clicks", "2"); self.assertEqual(r.returncode, 0, r.stderr)
+        row = json.loads((self.d / "ledger/posts.jsonl").read_text().strip().splitlines()[-1])
+        self.assertEqual(row["metrics"]["7d"]["followers"], 4); self.assertEqual(row["metrics"]["7d"]["link_clicks"], 2)
+        (self.d / "drafts").mkdir(exist_ok=True)
+        (self.d / "drafts/next.md").write_text("Scheduled hook\n")
+        import datetime as _dt
+        when = (_dt.date.today() + _dt.timedelta(days=2)).isoformat() + "T09:00"
+        (self.d / "drafts/next.meta.json").write_text(json.dumps({"status": "scheduled", "scheduled_for": when, "platform": ["linkedin", "x"]}))
+        (self.d / "drafts/ready.md").write_text("Ready hook\n"); (self.d / "drafts/ready.meta.json").write_text(json.dumps({"status": "ready"}))
+        r = self.v("calendar", "--weeks-back", "8"); self.assertEqual(r.returncode, 0, r.stderr)
+        html = (self.d / "drafts/calendar.html").read_text()
+        for want in ("Scheduled hook", "Ready hook", "Content calendar"): self.assertIn(want, html)
+        self.assertIn("1 scheduled, 1 ready", r.stdout)
     def test_posted_comment_and_publish_need_verification(self):
         """2026-11-08: a run said 'posted' from the comment box; the ledger now refuses an unverified posted comment or published post."""
         f = self.d / "c.txt"; f.write_text("what if the agent decides")

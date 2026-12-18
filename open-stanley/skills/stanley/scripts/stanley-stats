@@ -45,6 +45,23 @@ def metric_of(post, metric, bucket_pref=("7d", "24h", "1h")):
 
 SHAPE_AXES = ("opener", "body", "ending")
 
+def posted_at(post):
+    """When a post went live, from its URL: LinkedIn activity ids and X status ids both carry a millisecond timestamp."""
+    import re as _re
+    u = post.get("url", "") or ""
+    m = _re.search(r"activity[:%3A]+(\d{19})", u)
+    if m: return dt.datetime.fromtimestamp((int(m.group(1)) >> 22) / 1000).astimezone()
+    m = _re.search(r"/status/(\d{15,20})", u)
+    if m: return dt.datetime.fromtimestamp(((int(m.group(1)) >> 22) + 1288834974657) / 1000).astimezone()
+    return None
+
+def when_keys(post):
+    t = posted_at(post)
+    if not t: return []
+    h = t.hour
+    slot = "morning 6-11" if 6 <= h < 11 else "midday 11-15" if 11 <= h < 15 else "afternoon 15-19" if 15 <= h < 19 else "evening/night"
+    return ["day:" + t.strftime("%a"), "time:" + slot]
+
 def shape_keys(post):
     """Categorical shape keys only. Free-text fields (receipt, note) become presence flags so they never split into n=1 buckets."""
     sh = post.get("shape") or {}
@@ -173,6 +190,9 @@ def main():
         report["by_lane"] = lift_table(with_metrics, lambda p: [p.get("lane")] if p.get("lane") else [], a.metric, base)
         report["by_shape"] = lift_table(with_metrics, shape_keys, a.metric, base)
         report["by_hook_feature"] = lift_table(with_metrics, lambda p: [k for k, on in hook_features(p.get("text", "")).items() if on], a.metric, base)
+        report["by_when"] = lift_table(with_metrics, when_keys, a.metric, base)
+        fol = [p for p in with_metrics if metric_of(p, "followers")]
+        report["followers_by_post"] = sorted(({"url": p.get("url"), "hook": p.get("hook"), "followers": metric_of(p, "followers")} for p in fol), key=lambda r: -r["followers"])[:5]
         report["top"] = sorted(({"url": p.get("url"), "hook": p.get("hook"), "value": metric_of(p, a.metric)} for p in with_metrics), key=lambda r: -r["value"])[:3]
         # Reach vs pull: the post people saw most is often not the post people reacted to most.
         by_imp = [p for p in posts if metric_of(p, "impressions") is not None]
@@ -208,10 +228,12 @@ def main():
                 print(f"  {k:12} n={s['n']} median={s['median']}{starving}")
         return
     print(f"{report['posts']} posts in {a.days}d, {n} with metrics. Median {a.metric}: {base}")
-    for title, rows in (("by lane", report["by_lane"]), ("by shape", report["by_shape"]), ("by hook feature", report["by_hook_feature"])):
+    for title, rows in (("by lane", report["by_lane"]), ("by shape", report["by_shape"]), ("by hook feature", report["by_hook_feature"]), ("by day and time posted (local, from the post id)", report.get("by_when", []))):
         if rows:
             print(f"\n{title}:")
             for r in rows: print(f"  {r['key']:32} n={r['n']:<3} median={r['median']:<8} lift={r['lift']}" + ("   (n<3: not a signal)" if r['n'] < 3 else ""))
+    if report.get("followers_by_post"):
+        print("\nposts that brought followers:"); [print(f"  +{r['followers']:<5} {r['hook'][:70]}") for r in report["followers_by_post"]]
     if report.get("top_by_reach"):
         r = report["top_by_reach"]
         print(f"\ntop by reach: {r['impressions']} impressions / {r['engagement']} engagement  {r['hook'][:70]}")
