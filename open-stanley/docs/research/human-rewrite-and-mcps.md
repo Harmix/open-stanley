@@ -48,25 +48,25 @@ Ruled out: MTurk (closing), Rev (transcription only), Appen/CrowdGen, Scale Rapi
 
 ## Part B — MCP servers by capability (Sept 2026)
 
-Headline facts: **X has an official hosted MCP** (`https://api.x.com/mcp`, OAuth via `xurl`, pay-per-use: post $0.015, post with URL $0.20, owned reads $0.001). **LinkedIn has no official MCP**; `r_member_social` access requests are closed; session-cookie scrapers warn of bans in their own READMEs. **Claude Code supports MCP elicitation** (form and URL modes). Plugins can bundle MCP servers (`mcpServers` in plugin.json or `.mcp.json`, stdio/sse/http/ws, `userConfig` with `sensitive: true`, `channels` for notifications) but **cannot declare recommended connectors**; Anthropic's directory auto-enrolls entries in Suggested Connectors.
+Headline facts: **X has an official hosted MCP** (the official server, OAuth via `xurl`, pay-per-use: post $0.015, post with URL $0.20, owned reads $0.001). **LinkedIn has no official MCP**; `r_member_social` access requests are closed; session-cookie scrapers warn of bans in their own READMEs. **Claude Code supports MCP elicitation** (form and URL modes). Plugins can bundle MCP servers (`mcpServers` in plugin.json or `.mcp.json`, stdio/sse/http/ws, `userConfig` with `sensitive: true`, `channels` for notifications) but **cannot declare recommended connectors**; Anthropic's directory auto-enrolls entries in Suggested Connectors.
 
 | Capability | Default | Alternatives | Avoid |
 |---|---|---|---|
-| Posting LinkedIn + X | **Buffer MCP** (official, OAuth, free on all plans, both networks, analytics) | **Typefully MCP** (`https://mcp.typefully.com/mcp`, OAuth; X, LinkedIn, Threads, Bluesky, Mastodon); Ayrshare (27 tools, multi-user pricing); SocialClaw (19 tools, `preview_campaign`/`apply_schedule`, free tier); Postiz (30+ platforms; API key in URL); post-bridge (14 tools) | Upload-Post (3 stars); Late/Zernio (community only); Hootsuite (no MCP) |
+| Posting LinkedIn + X | **Buffer MCP** (official, OAuth, free on all plans, both networks, analytics) | **Typefully MCP** (the official server, OAuth; X, LinkedIn, Threads, Bluesky, Mastodon); Ayrshare (27 tools, multi-user pricing); SocialClaw (19 tools, `preview_campaign`/`apply_schedule`, free tier); Postiz (30+ platforms; API key in URL); post-bridge (14 tools) | Upload-Post (3 stars); Late/Zernio (community only); Hootsuite (no MCP) |
 | X read/search/analytics | **X MCP official** | — | third-party X scrapers |
 | LinkedIn analytics | Publishing vendor's analytics tools | Taplio / ContentIn (approved API, paid) | Apify LinkedIn actors; Shield (reported shutdown) |
 | Feeds/browsing | Claude in Chrome / built-in browser; **Playwright MCP** (Microsoft, official) | ScreenshotOne MCP, Browserbase MCP | `stickerdaniel/linkedin-mcp-server` (3.3k★; README warns of bans) |
-| Meetings | **Fathom** (`https://api.fathom.ai/mcp`), **Granola** (`https://mcp.granola.ai/mcp`), **Fireflies** — all official OAuth | **Pam Memory & Notetaker** (transcripts + memory in one), Zoom MCP, tl;dv | Otter (Enterprise-gated) |
-| Memory | Claude built-in | **Supermemory** (`https://mcp.supermemory.ai/mcp`, OAuth), Mem0 MCP | Letta as a plugin dependency |
-| Research | **Exa MCP** (`https://mcp.exa.ai/mcp`, no key on free tier; `web_search_exa`, `web_fetch_exa`) | **Tavily** (OAuth; search/extract/map/crawl), **Firecrawl**, Perplexity | anything claiming a Google Scholar API |
-| Images | **Replicate MCP** (official, `https://mcp.replicate.com` or `npx replicate-mcp`) | **Recraft MCP** (OAuth; vector + brand styles), fal (community action servers) | community gpt-image / Nano Banana wrappers by default |
-| Design / carousels | **Canva MCP** (`https://mcp.canva.com/mcp`, OAuth; export PDF/PNG/PPTX) | **PostNitro MCP** ($10/mo, 35 tools, carousels), Figma MCP (official), Bannerbear via Zapier/Composio | Placid, Adobe Express (no MCP) |
+| Meetings | **Fathom** (the official server), **Granola** (the official server), **Fireflies** — all official OAuth | **Pam Memory & Notetaker** (transcripts + memory in one), Zoom MCP, tl;dv | Otter (Enterprise-gated) |
+| Memory | Claude built-in | **Supermemory** (the official server, OAuth), Mem0 MCP | Letta as a plugin dependency |
+| Research | **Exa MCP** (the official server, no key on free tier; `web_search_exa`, `web_fetch_exa`) | **Tavily** (OAuth; search/extract/map/crawl), **Firecrawl**, Perplexity | anything claiming a Google Scholar API |
+| Images | **Replicate MCP** (official, the official server) | **Recraft MCP** (OAuth; vector + brand styles), fal (community action servers) | community gpt-image / Nano Banana wrappers by default |
+| Design / carousels | **Canva MCP** (the official server, OAuth; export PDF/PNG/PPTX) | **PostNitro MCP** ($10/mo, 35 tools, carousels), Figma MCP (official), Bannerbear via Zapier/Composio | Placid, Adobe Express (no MCP) |
 | Diagrams | Native mermaid in Artifacts | Mermaid Chart MCP, Excalidraw MCP (community) | QuickChart (low confidence) |
 | Voice notes | **Deepgram MCP** (`dg mcp`; local file path; summary/topics) | **ElevenLabs MCP** (Scribe; free tier; 1.5k★) | Whisper community servers unless audio must stay local |
 | Detection APIs | **GPTZero** (sentence-level highlights; no retention) | **Pangram** (three base URLs; Developers plan), Originality, Copyleaks, Sapling | any score used as a verdict (FPR 9–15% on real human text) |
-| Notifications / approvals | **MCP elicitation** + **Slack MCP official** (`https://mcp.slack.com/mcp`, GA Feb 2026; request/response only) | Telegram notify-only servers via plugin `channels`; Gmail connector | full-account Telegram MCPs |
+| Notifications / approvals | **MCP elicitation** + **Slack MCP official** (the official server, GA Feb 2026; request/response only) | Telegram notify-only servers via plugin `channels`; Gmail connector | full-account Telegram MCPs |
 
-Packaging recipe: bundle nothing that needs a secret by default; ship `mcp/recommended.mcp.json` as copy-ready entries; suggest one server per gap in conversation at onboarding; write detection calls as HTTPS from a script (no MCP wrappers exist); use elicitation for approvals; never bundle a LinkedIn scraper.
+Packaging recipe: bundle nothing that needs a secret by default; name connectors without addresses or install commands; suggest one server per gap in conversation at onboarding; write detection calls as HTTPS from a script (no MCP wrappers exist); use elicitation for approvals; never bundle a LinkedIn scraper.
 
 ### Sources (selected)
 

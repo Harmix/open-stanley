@@ -28,7 +28,7 @@ Tag the draft `--lane`, `format: video`, platform, and the reference account in 
 
 ## 4. Edit with HyperFrames (when installed)
 
-HyperFrames (HeyGen, Apache 2.0) renders video from HTML: clips on tracks, kinetic captions, overlays, transitions. It needs Node 22+ and FFmpeg. If it is not installed, offer it once: in Claude Code `claude plugin marketplace add heygen-com/hyperframes` then `claude plugin install hyperframes@hyperframes`; in other agents `npx skills add heygen-com/hyperframes`. Then, with the user's footage in `inbox/` (they drop the clips there):
+HyperFrames (HeyGen, Apache 2.0) renders video from HTML: clips on tracks, kinetic captions, overlays, transitions. It needs Node 22+ and FFmpeg. If it is not installed, offer it once and point the user to HyperFrames' own install instructions (heygen-com/hyperframes on GitHub); never run an install for them. Then, with the user's footage in `inbox/` (they drop the clips there):
 1. Transcribe the speech if there is any (whisper where installed; otherwise ask for the text) so captions match the words.
 2. Build a composition from the shot list: the clips in order, cut to the lengths in the plan, the on-screen text, burned-in captions, 9:16.
 3. Preview, then render to MP4 in `drafts/`. Show it; never post it without a yes.

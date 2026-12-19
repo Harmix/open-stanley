@@ -34,7 +34,7 @@ If a Claude draft already exists, do not send it. Keep it only to run the overla
 
 - Tier 0: the Soapbox question, or "give me three lines on this and I'll shape them"; then Claude edits *their* text lightly (proofread mode), which is the watermark-free regime.
 - Tier 1: send the brief through `notify`; wait for the reply in the same channel; no chasing more than once a day.
-- Tier 2/3: create the task from the brief through the platform API (the platform is configured by the user in `my-human.md` under `humanpass:` with tier, API key location, budget per post, and country filter). Poll for completion; never auto-approve on receipt.
+- Tier 2/3: create the task from the brief through the platform API (the platform is configured by the user in `my-human.md` under `humanpass:` with tier, API key location, budget per post, and country filter). Poll for completion; never auto-approve on receipt. Money: before creating any paid task, show the user the platform, the price and the cap and get a yes for that one task; the cap is $25 per post unless the user sets a lower one in `my-human.md`; never create a task or approve a payment under a standing setting.
 - Never use tier 2–5 for a `private` story, and never include the user's handles or company name unless `sensitivity: ok`.
 
 ## 4. Verify before it goes anywhere
@@ -48,4 +48,4 @@ If a Claude draft already exists, do not send it. Keep it only to run the overla
 
 ## 5. Pay and record
 
-Approve on the platform only after verification passes; rate honestly (ratings are the platform's quality control). Record the cost and tier in the ledger entry (`post-add --lane … --shape …` plus `humanpass: {tier, cost}` if the user wants spend tracked) so `stanley-stats` can compare human-written vs. self-written posts on the same metric. That comparison is the only way to know whether the paid lane is worth it for this audience.
+Approve and pay on the platform only after verification passes and the user says yes to that payment; rate honestly (ratings are the platform's quality control). Record the cost and tier in the ledger entry (`post-add --lane … --shape …` plus `humanpass: {tier, cost}` if the user wants spend tracked) so `stanley-stats` can compare human-written vs. self-written posts on the same metric. That comparison is the only way to know whether the paid lane is worth it for this audience.

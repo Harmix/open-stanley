@@ -176,7 +176,7 @@ And the **decoder finding**: readers rate AI-generated short stories *higher* th
 
 | | Upwork MCP |
 |---|---|
-| **Endpoint** | `https://mcp.upwork.com/mcp` |
+| **Endpoint** | the official server |
 | **Auth** | OAuth 2.1 with dynamic client registration; browser login; no API keys stored; revocable in Account Settings |
 | **Client support** | Claude (Web, Desktop, **Code**), Cursor (App, CLI), Codex (App, CLI), ChatGPT "coming soon", any MCP client |
 | **Client-side tools** | search/shortlist talent, post & manage jobs, review proposals, extend offers, create/track milestones, timesheets, payment history |
@@ -479,7 +479,7 @@ Cross-runtime install paths, which is itself the best evidence of the open stand
 ```
 claude:   /plugin install linkedin-skills@linkedin-skills
 codex:    codex plugin marketplace add sergebulaev/linkedin-skills
-generic:  npx skills add sergebulaev/linkedin-skills
+generic:  see the repo's own install instructions
 claude.ai: Skills → Add from GitHub
 ```
 Its voice rules across all 11 skills prohibit em dashes, AI vocabulary, and vague adjectives in favor of specificity — i.e. it encodes the Wikipedia taxonomy. **Notably absent: Pangram** from its detector spread — a real gap given Pangram is what Substack runs and what the independent literature ranks first.

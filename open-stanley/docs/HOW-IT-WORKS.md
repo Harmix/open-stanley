@@ -111,7 +111,7 @@ Since 2 Aug 2026 every word Claude generates carries Anthropic's SynthID-Text wa
 - `learn`'s clustering of diffs into rule candidates is judgment in prose, not code.
 - The Prolific/Microworkers/Textbroker API calls in `humanpass` are described, not scripted.
 - Behavioral evals (`tests/evals/evals.json`) exist but have not been run through skill-creator; the deterministic tests have.
-- Preview PNGs need Playwright on your Mac (`pip install playwright && playwright install chromium`); otherwise you get HTML.
+- Preview PNGs need Playwright on your Mac (install it from Playwright's own guide); otherwise you get HTML.
 
 ## 7. Running it beside Stanley: a fair test
 

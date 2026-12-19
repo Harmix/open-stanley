@@ -2,6 +2,14 @@
 
 All notable changes to this plugin. Versions follow semver: MAJOR for a change that breaks the vault format or a skill's contract, MINOR for a new skill/script/rule set, PATCH for rule tweaks and fixes. Users only receive updates when `version` in `.claude-plugin/plugin.json` is bumped; the marketplace entry and this file must carry the same number (enforced by `tests/test_plugin_structure.py`).
 
+## 0.21.1 — 2026-12-19
+
+Directory check on 0.20.0, fixed except the browser-posting finding, which is appealed.
+
+- The plugin names the servers it works well with and never gives an address or install command: `recommended.mcp.json` is gone, and the suggestions, the video skill and the docs point to each tool's own setup page.
+- humanpass never spends under a standing setting: every paid task and every payment needs the user's yes for that one task, with a cap of $25 per post unless the user sets a lower one.
+- README says what carries the plugin's name in what users publish (the Wrapped card and the opt-in weekly card), and nothing else.
+
 ## 0.21.0 — 2026-12-18
 
 Checked against what Stanley, Taplio, Eden and Supergrow shipped this autumn; the parts that help a founder are here now, done the plugin's way.
