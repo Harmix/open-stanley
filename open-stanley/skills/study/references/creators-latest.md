@@ -2,6 +2,18 @@
 
 One entry per creator, newest read first. An entry here replaces the same creator's entry in `creators-2026-09.md`, because shapes drift with platforms. Each entry is written by a creator-teardown run from the public page `docs/creators/<slug>.md` in the Open Stanley repo, in the same commit, so every user gets it with the next plugin update. Shapes and numbers read in that run only; tags from `shape-vocabulary.md`; never a sentence of the creator's, and fragments under six words.
 
+## Allie K. Miller, LinkedIn (1,685,534 followers), read 2026-12-19, 45 posts
+
+Page: `docs/creators/allie-k-miller.md`. AI adviser and course teacher; writes about how people and companies use AI day to day. 45 own posts from 2026-10-29 to 2026-12-18, every one on a weekday, 37 days with a post and 8 with two. Median engagement 551 (reactions plus comments); half of the posts between 442 and 723, and every kind has a median between 518 and 634, so the kind changes what readers do more than how many react.
+
+- Own setup: `opener:claim` that she has changed what she tells clients, `specific:own-mistake` about her old setup, no picture. 7 posts, median 573, 4 above the median; holds her best non-personal post (699+350 at under a day old).
+- Security: scams, settings, sign-in scares, outages; `body:numbered-steps` or a short story. 6 posts, median 633.5, 4 above; median 20 reposts against 7 for the other 39, 6.8 reposts per 100 reactions against 2.2. Her two most reposted posts (61 and 60) are both security.
+- Take from her seat: `opener:claim` about AI and work, mostly plain text. 12 posts, median 542, 6 above; 66.1 comments per 100 reactions on above-median posts, the most of any kind.
+- Try this: one instruction to the reader. 8 posts, median 518, 3 above; 62.3 comments per 100 reactions (3 posts).
+- Life and team (a celebrity meeting, a short post that changed her life, hiring, thanks): 5 posts; holds her top two (3,087+215 and 1,304+177) but only 9.6 comments per 100 reactions.
+- Products and news about other companies: 7 posts, median 522; her bottom includes news she is not part of (210, 236).
+- Cross-post: 14 posts without picture or video have a median of 614 against 445.5 for 16 with one picture; 37.3 comments per 100 reactions on the 23 above-median posts, between Ethan Mollick (20) and Yuriy Zaremba (40).
+
 ## Arvind Jain, LinkedIn (92,625 followers), read 2026-12-12, 45 posts
 
 Page: `docs/creators/arvind-jain.md`. CEO of Glean (enterprise AI, "context layer"); writes almost only about AI at work needing company context. 45 own posts from 2026-07-06 to 2026-12-11, about two a week, 15 of 45 on a Monday; two reshares of the company page left out. Median 211.5 words. Median engagement 195 (reactions plus comments).
