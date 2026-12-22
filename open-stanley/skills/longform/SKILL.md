@@ -48,7 +48,7 @@ Length: 1,500–2,500 words. One analogy, in one section. No listicle, no bolded
 
 Same rules as `write`: it is an edit of the user's own material, not generation from a topic. Pull their phrasings from `voice.md`, `inbox/` and their Slack and meeting language in the story files; keep their sentence rhythm. Then `stanley-audit --platform longform` (falls back to `--platform linkedin` rules minus the length cap) plus the critic agent reading as the target audience from `strategy.md`.
 
-The watermark point from the README applies double at this length: the more of the sentences that started as the user's own words, the better the piece reads and the less there is for a detector to find. For a flagship piece, offer `humanpass` explicitly.
+At this length it matters even more that the sentences started as the user's own words. For a flagship piece, offer `humanpass` explicitly.
 
 ## 5. Where it goes, and the cut-down
 

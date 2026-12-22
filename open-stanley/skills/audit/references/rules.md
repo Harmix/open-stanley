@@ -11,7 +11,7 @@ Rule ids match the linter output. "Evidence" cites the research bundle in the pa
 | `editorial-tail` | WARN | fact + ", highlighting/underscoring the need for…" | Wikipedia item 2 |
 | `em-dash` / `em-dash-density` | BLOCK/WARN | any em dash when `voice.md` bans them; density > ~0.15/100 words otherwise | AI business writing ≈0.71/100 words vs human ≈0.06–0.11 (aislopscanner, 700k words) |
 | `tricolon` | INFO | three-item lists | Wikipedia item 7; one is fine, a pattern isn't |
-| `choppy` | BLOCK | ≥3 consecutive sentences under 8 words | The user's own feedback ("I don't like such short sentences, it reads like AI"); burstiness is a detector feature |
+| `choppy` | BLOCK | ≥3 consecutive sentences under 8 words | The user's own feedback ("I don't like such short sentences, it reads like AI") |
 | `uniform-length` | WARN | sentence-length stdev below the voice floor | Burstiness; Wikipedia item 8 |
 | `one-line-paragraphs` | WARN | >50% of paragraphs are ≤6 words | LinkedIn-guru scaffolding; reads templated in 2026 |
 | `bold-colon-list` | BLOCK | `**Term**: restatement` items | Wikipedia item 6 |
@@ -19,7 +19,7 @@ Rule ids match the linter output. "Evidence" cites the research bundle in the pa
 | `setup-sentence` | BLOCK | "In today's…", "Have you ever…", "Let's talk about…" openers | The user cut every setup sentence in his edits; hook is the only thing shown before "…more" |
 | `empty-opener` / `agreement-opener` | WARN/BLOCK | comments that start "This is so real / such a crucial point / great post" | The comments the user actually posted never did this; LinkedIn treats restating comments as bot-like |
 | `wrap-up` | BLOCK | "In short / Ultimately / The takeaway is" closers | The user: "reads like a conclusion, I want to open a discussion" |
-| `no-specifics` | WARN | no numbers, names, dates, places in >60 words | Detectors and readers converge on specificity; generic-true = generated |
+| `no-specifics` | WARN | no numbers, names, dates, places in >60 words | Readers stop for specifics; a sentence that is true of everyone says nothing |
 | `no-first-person` | WARN | no I/we/my | Stories need the author in them |
 | `emoji` | WARN | >2 emoji | Template signal |
 | `hashtags` | BLOCK | any, unless `max_hashtags` raised | 2026 reach data: zero |

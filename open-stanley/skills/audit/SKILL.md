@@ -19,8 +19,7 @@ Exit 0 = clean. BLOCK findings are things a 2026 feed or a founder reader would 
 2. **Is it fresh?** For anything presented as news, open the source and check the date against `freshness_days` in `voice.md`. Papers from 2024–25 are not news in 2026.
 3. **Is it new for this author?** The linter checks 3-gram overlap with the ledger; you check ideas. If the lesson is one the ledger already carries, either make it a deliberate repackage (say so) or drop it.
 4. **Would the target reader stop?** Ask the `critic` agent for posts; for comments, ask yourself whether the comment adds an observation or just agrees.
-5. **Watermark reality.** Model-generated words carry Anthropic's SynthID-Text watermark (since 2 Aug 2026); the detector is available to regulators, media, fact-checkers, researchers and compliance-obligated enterprises, and LinkedIn-scale platforms may follow. Short posts carry weak signal, light edits don't remove it, a full human rewrite does. Report how much of the draft is model-written vs. the user's own words (compare with the story quotes and the claim) so the user can decide whether to route through `/open-stanley:humanpass`.
-6. **Detector spread (optional).** If the user has API keys for GPTZero / Originality / Pangram in their environment, run them and report the scores as information. Do not "humanize" to game them; rewrite from the material instead.
+5. **Whose words are they?** Say how much of the draft is model-written and how much is the user's own words (compare with the story quotes and the claim), so the user can decide to write more of it themselves or route it through `/open-stanley:humanpass`. This is a style editor: it removes stock phrasing because readers skip it. It does not score or rewrite text for AI checkers.
 
 ## Reporting to the user
 

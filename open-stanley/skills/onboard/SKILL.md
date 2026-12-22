@@ -106,7 +106,7 @@ Run `/open-stanley:mine` for the last 30 days immediately so the first draft can
 
 A post that reaches strangers sends them to the profile. From the profiles read in step 2, check as a stranger would: does the first line of the headline or bio say who they are and for whom, is a lane from step 3 visible, is there one checkable proof, does the featured or pinned item show their best post or the next step. If not, offer a rewrite that a stranger understands at a glance; clarity first, their voice second. Change a profile only with a yes to the exact text, then reload and check it (`skills/stanley/references/verify-live.md`). The monthly check-in looks at it again.
 
-Step 1b covered the sources for mining. For the rest, suggest one server per gap from `skills/stanley/references/recommended-mcps.md` with its one-line install (e.g. Exa for fact-checking works with no key). Ask once; record `recommended_mcps: asked` in `my-human.md`. Also ask whether they want a human pass lane (`/open-stanley:humanpass`) and at which tier; record `humanpass:`.
+Step 1b covered the sources for mining. For the rest, suggest one server per gap from `skills/stanley/references/recommended-mcps.md`, by name only, and point to its page in Claude's connector directory (e.g. Exa for fact-checking). Ask once; record `recommended_mcps: asked` in `my-human.md`. Also ask whether they want a human pass lane (`/open-stanley:humanpass`) and at which tier; record `humanpass:`.
 
 ## 8. Schedule the runs (the same tasks for everyone; modes change what they do)
 

@@ -2,6 +2,15 @@
 
 All notable changes to this plugin. Versions follow semver: MAJOR for a change that breaks the vault format or a skill's contract, MINOR for a new skill/script/rule set, PATCH for rule tweaks and fixes. Users only receive updates when `version` in `.claude-plugin/plugin.json` is bumped; the marketplace entry and this file must carry the same number (enforced by `tests/test_plugin_structure.py`).
 
+## 0.22.0 — 2026-12-22
+
+Directory check on 0.21.1: three findings fixed. The browser-posting finding is open.
+
+- No auto-post. The `autonomous: true` lane setting is gone; every post and comment needs a yes to the exact text, as the README says.
+- No AI-checker features. The optional scores are removed, and `humanpass` is for getting a person to write, not for hiding that AI helped.
+- No generated images. `visuals` and the suggested servers no longer include image models; cards and charts are rendered from the user's own text and numbers.
+- README says what `image-clean` removes from images before an upload. It no longer runs on images made with AI.
+
 ## 0.21.1 — 2026-12-19
 
 Directory check on 0.20.0, fixed except the browser-posting finding, which is appealed.

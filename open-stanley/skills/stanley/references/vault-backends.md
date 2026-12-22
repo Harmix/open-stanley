@@ -9,14 +9,14 @@ The scripts in `skills/stanley/scripts/` always work on a local folder. What dif
 | `local` **default** | the folder itself (tasks require the computer, "Work in a folder" = the vault) | laptop mode; the user's computer is awake during the job window |
 | `drive` (folder in the Google Drive the Drive MCP is connected to) | mirror via the Drive MCP (below): one call per file, one permission prompt per write unless the task auto-approves; concurrent runs can leave duplicate files | cloud mode: runs must happen with the laptop closed |
 | `notion` (a page tree) | via the Notion MCP | cloud mode for people who live in Notion |
-| `git` (private repo) | `git clone` / `stanley-vault sync` | Claude Code users running jobs from their own machine or CI. **Not usable from Cowork scheduled tasks**: they have no repository field and the cloud git proxy refuses to inject a credential for a repo that is not a session source. |
+| `git` (private repo) | `stanley-vault sync` | Claude Code users running jobs from their own machine or CI. **Not usable from Cowork scheduled tasks**: they have no repository field and the cloud git proxy refuses to inject a credential for a repo that is not a session source. |
 
 If the same person uses both modes (laptop by day, a cloud job at night), point the cloud job's Drive mirror at the same synced folder: the desktop client syncs what the cloud run replaces. Keep the folder name `stanley-vault` so `search_files` finds it.
 
 ## The git flow (Claude Code / CI only)
 
 ```
-git clone <vault_git> ./stanley-vault        # start of every run (or `git -C ./stanley-vault pull --rebase` if it exists)
+stanley-vault init --git <vault_git>          # start of a run with no local copy; `stanley-vault sync` if it exists
 export STANLEY_VAULT=./stanley-vault
 skills/stanley/scripts/stanley-vault run-start <job> --promised "..."
 # ... work ...

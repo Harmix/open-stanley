@@ -9,7 +9,6 @@ Two sub-reports. Prices are as published on the date; verify before budgeting.
 ### Corrections to the premise
 
 - **"Hire Human" (hirehuman.ai)** is a free AI-skills training and job-placement program founded by Jim McKelvey, not a marketplace; no API. The ~8 similarly named 2026 startups (Human API, human-mcp.io, HumanMCP.ai, HumanOps, HumanPing, Human Pages, RentAHuman, RentHuman) are what people usually mean.
-- **Anthropic watermarks Claude text since 2 Aug 2026** (SynthID-Text; Claude, Claude Code, Cowork, API; no opt-out). "Light editing probably won't remove the watermark completely; a complete rewrite where every word is replaced will." Proofreading a person's text leaves "very little (if anything) for the watermark to attach to." Short passages carry weak signal. Detector access: regulators, law enforcement, media, fact-checkers, researchers, educational institutions, compliance-obligated enterprises; a free checker exists at claude.com/check-content. Verified on anthropic.com/news/claude-text-watermark.
 - **Amazon MTurk closes 30 Sep 2026** (new customers stopped ~5 Jul); SageMaker Ground Truth goes with it. No named successor.
 
 ### Ranked options (price per ~250-word rewrite, all-in)
@@ -31,17 +30,11 @@ Two sub-reports. Prices are as published on the date; verify before budgeting.
 
 Ruled out: MTurk (closing), Rev (transcription only), Appen/CrowdGen, Scale Rapid, Surge, Mercor (enterprise), Fiverr (developers.fiverr.com is marketing; Fiverr Go is an AI product), Contra, PeoplePerHour, Scribbr, Wordvice, ProofreadingPal, Grammarly (no API), Verblio, WriterAccess, Crowd Content, Contentfly, iWriter (no public ordering API), Gengo (translation), Payman (payment rails only).
 
-### Does a human pass defeat detection?
-
-- Watermark robustness (arXiv 2508.20228, SynthID-Text at 200 tokens): synonym substitution at 70% still F1 0.884; heavy paraphrase 0.842; back-translation 0.711; copy-paste dilution is the strongest attack.
-- Classifiers vs. light human editing (arXiv 2608.11256): Pangram flagged **64–80%** of lightly edited AI rewrites, GPTZero 38–49%; automated humanizers left <4% flagged. Same study: false positives on genuine 2023–25 human abstracts, Pangram 14.9%, GPTZero 8.9%.
-- Synthesis: a light human pass over model prose is the worst of both worlds. Only a substantive rewrite where the human writes every word clears both watermark and classifiers, and only that is honestly human-authored.
-
 ### Recommended architecture (adopted in the plugin as `humanpass`)
 
 1. Claude emits a **brief**, never prose: claim, facts with sources, required/forbidden terms, length, ending, one-screen negative style guide, 3–5 exemplars.
 2. Human writes: tier 0 the user (voice note), tier 1 retained editor via Slack/Telegram, tier 2 Prolific (~$1.50–2), tier 3 Microworkers (cents, variance), tier 4 Textbroker TeamOrder (quality), tier 5 human-mcp.io / Upwork MCP (experimental).
-3. Verify: facts retained, forbidden terms absent, length/ending/format, **3-gram overlap with any model draft < 25%** (else it was an edit, request revision), optional detector score as information only.
+3. Verify: facts retained, forbidden terms absent, length/ending/format, **3-gram overlap with any model draft < 25%** (else it was an edit, request revision).
 4. Pay per task on the platform's own rails; rate honestly.
 
 ---
@@ -59,15 +52,13 @@ Headline facts: **X has an official hosted MCP** (the official server, OAuth via
 | Meetings | **Fathom** (the official server), **Granola** (the official server), **Fireflies** — all official OAuth | **Pam Memory & Notetaker** (transcripts + memory in one), Zoom MCP, tl;dv | Otter (Enterprise-gated) |
 | Memory | Claude built-in | **Supermemory** (the official server, OAuth), Mem0 MCP | Letta as a plugin dependency |
 | Research | **Exa MCP** (the official server, no key on free tier; `web_search_exa`, `web_fetch_exa`) | **Tavily** (OAuth; search/extract/map/crawl), **Firecrawl**, Perplexity | anything claiming a Google Scholar API |
-| Images | **Replicate MCP** (official, the official server) | **Recraft MCP** (OAuth; vector + brand styles), fal (community action servers) | community gpt-image / Nano Banana wrappers by default |
 | Design / carousels | **Canva MCP** (the official server, OAuth; export PDF/PNG/PPTX) | **PostNitro MCP** ($10/mo, 35 tools, carousels), Figma MCP (official), Bannerbear via Zapier/Composio | Placid, Adobe Express (no MCP) |
 | Diagrams | Native mermaid in Artifacts | Mermaid Chart MCP, Excalidraw MCP (community) | QuickChart (low confidence) |
 | Voice notes | **Deepgram MCP** (`dg mcp`; local file path; summary/topics) | **ElevenLabs MCP** (Scribe; free tier; 1.5k★) | Whisper community servers unless audio must stay local |
-| Detection APIs | **GPTZero** (sentence-level highlights; no retention) | **Pangram** (three base URLs; Developers plan), Originality, Copyleaks, Sapling | any score used as a verdict (FPR 9–15% on real human text) |
 | Notifications / approvals | **MCP elicitation** + **Slack MCP official** (the official server, GA Feb 2026; request/response only) | Telegram notify-only servers via plugin `channels`; Gmail connector | full-account Telegram MCPs |
 
-Packaging recipe: bundle nothing that needs a secret by default; name connectors without addresses or install commands; suggest one server per gap in conversation at onboarding; write detection calls as HTTPS from a script (no MCP wrappers exist); use elicitation for approvals; never bundle a LinkedIn scraper.
+Packaging recipe: bundle nothing that needs a secret by default; name connectors without addresses or install commands; suggest one server per gap in conversation at onboarding; use elicitation for approvals; never bundle a LinkedIn scraper.
 
 ### Sources (selected)
 
-anthropic.com/news/claude-text-watermark · support.claude.com/en/articles/16266773 · arxiv.org/abs/2508.20228 · arxiv.org/abs/2608.11256 · techrepublic.com (MTurk shutdown) · docs.prolific.com/api-reference · api2docs.microworkers.com · human-mcp.io/docs · nebius.com/solutions/tendem · textbroker.com/automate-content-publishing · upwork.com/ai/mcp · scribendi.com/editing_services_api.en.html · hirehuman.ai · docs.x.com/tools/mcp · docs.x.com/x-api/getting-started/pricing · buffer.com/mcp · support.typefully.com (MCP server) · ayrshare.com/docs/additional/mcp-server · postiz.com/mcp · post-bridge.com/mcp · getsocialclaw.com/mcp · github.com/stickerdaniel/linkedin-mcp-server · learn.microsoft.com/linkedin/marketing/community-management · docs.apify.com/integrations/mcp · replicate.com/docs/reference/mcp · recraft.ai/docs/mcp-reference · canva.dev/docs/mcp · help.figma.com (Figma MCP) · postnitro.ai/mcp · mcpservers.org (Playwright, Fathom, Granola, Browserbase) · fireflies.ai/blog/fireflies-mcp-server · supermemory.ai/docs/supermemory-mcp/setup · docs.mem0.ai/platform/mem0-mcp · exa.ai/docs/reference/exa-mcp · docs.tavily.com/documentation/mcp · github.com/firecrawl/firecrawl-mcp-server · docs.pangram.com · gptzero.me/developers · code.claude.com/docs/en/mcp · code.claude.com/docs/en/plugins-reference · claude.com/docs/connectors/directory · claude.com/docs/cowork/3p/extensions · developers.deepgram.com/developer-tools/cli/mcp-server · github.com/elevenlabs/elevenlabs-mcp
+techrepublic.com (MTurk shutdown) · docs.prolific.com/api-reference · api2docs.microworkers.com · human-mcp.io/docs · nebius.com/solutions/tendem · textbroker.com/automate-content-publishing · upwork.com/ai/mcp · scribendi.com/editing_services_api.en.html · hirehuman.ai · docs.x.com/tools/mcp · docs.x.com/x-api/getting-started/pricing · buffer.com/mcp · support.typefully.com (MCP server) · ayrshare.com/docs/additional/mcp-server · postiz.com/mcp · post-bridge.com/mcp · getsocialclaw.com/mcp · github.com/stickerdaniel/linkedin-mcp-server · learn.microsoft.com/linkedin/marketing/community-management · docs.apify.com/integrations/mcp · replicate.com/docs/reference/mcp · recraft.ai/docs/mcp-reference · canva.dev/docs/mcp · help.figma.com (Figma MCP) · postnitro.ai/mcp · mcpservers.org (Playwright, Fathom, Granola, Browserbase) · fireflies.ai/blog/fireflies-mcp-server · supermemory.ai/docs/supermemory-mcp/setup · docs.mem0.ai/platform/mem0-mcp · exa.ai/docs/reference/exa-mcp · docs.tavily.com/documentation/mcp · github.com/firecrawl/firecrawl-mcp-server · docs.pangram.com · gptzero.me/developers · code.claude.com/docs/en/mcp · code.claude.com/docs/en/plugins-reference · claude.com/docs/connectors/directory · claude.com/docs/cowork/3p/extensions · developers.deepgram.com/developer-tools/cli/mcp-server · github.com/elevenlabs/elevenlabs-mcp

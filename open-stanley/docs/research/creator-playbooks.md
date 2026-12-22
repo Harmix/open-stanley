@@ -303,7 +303,7 @@ Weaker and more contradictory than LinkedIn's.
 - [Yuriy Zaremba — "3 biggest screw-ups in AiSDR history"](https://www.linkedin.com/posts/yuriy-zaremba_3-biggest-screw-ups-in-aisdr-history-activity-7448086766844297217-z3jL)
 - [Yuriy Zaremba — AiSDR 2025 stats, 1,239,964 emails sent](https://www.linkedin.com/posts/yuriy-zaremba_aisdr-2025-stats-1239964-emails-sent-activity-7412146805712502784-VpKs)
 
-**LinkedIn algorithm & AI detection**
+**LinkedIn algorithm**
 - [LinkedIn rebuilds its feed from scratch with LLMs and GPU-powered ranking — PPC Land](https://ppc.land/linkedin-rebuilds-its-feed-from-scratch-with-llms-and-gpu-powered-ranking/)
 - [LinkedIn adds a button to report AI-generated 'slop' — TechCrunch](https://techcrunch.com/2026/07/30/linkedin-adds-a-button-to-report-ai-generated-slop/)
 - [LinkedIn cracks down on AI slop with 94% detection accuracy — TNW](https://thenextweb.com/news/linkedin-ai-slop-crackdown-generic-content)

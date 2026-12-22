@@ -2,7 +2,7 @@
 
 [![Open Stanley](docs/social-preview.png)](https://harmix.github.io/open-stanley/)
 
-[![version](https://img.shields.io/badge/version-0.21.1-blue)](open-stanley/CHANGELOG.md) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![tests](https://img.shields.io/badge/tests-passing-brightgreen)](open-stanley/tests) [![works in](https://img.shields.io/badge/works%20in-Claude%20Cowork%20%C2%B7%20Claude%20Code%20%C2%B7%20any%20SKILL.md%20agent-6f42c1)](#install)
+[![version](https://img.shields.io/badge/version-0.22.0-blue)](open-stanley/CHANGELOG.md) [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE) [![tests](https://img.shields.io/badge/tests-passing-brightgreen)](open-stanley/tests) [![works in](https://img.shields.io/badge/works%20in-Claude%20Cowork%20%C2%B7%20Claude%20Code%20%C2%B7%20any%20SKILL.md%20agent-6f42c1)](#install)
 
 An open head of content for the agent you already pay for. A free, open-source alternative to Stanley (getstanley.ai), Taplio, Supergrow and the other "AI head of content" subscriptions: a Claude plugin that writes LinkedIn and X posts from your own meetings, Slack, email and notes, in your voice, with a receipt for every claim.
 
@@ -28,7 +28,7 @@ Then say: **"set up Stanley"**. It works out what it can from Claude's memory, y
 
 **New in 0.20: your year as one card.** After install, ask Claude "make my 2026 Wrapped". It reads your LinkedIn analytics for the year, finds your top posts, and gives you a card plus a draft post. No plugin? [Make it from the LinkedIn export](https://harmix.github.io/open-stanley/wrapped.html).
 
-**What it adds to what you publish:** only two things ever carry the plugin's name, and both are images you choose to post: the LinkedIn Wrapped card (a small "Open Stanley" and its link at the bottom) and the opt-in weekly numbers card ("made with Open Stanley" on its source line). Posts, comments and messages never mention the plugin unless you write that yourself.
+**What it adds to what you publish:** only two things ever carry the plugin's name, and both are images you choose to post: the LinkedIn Wrapped card (a small "Open Stanley" and its link at the bottom) and the opt-in weekly numbers card ("made with Open Stanley" on its source line). Posts, comments and messages never mention the plugin unless you write that yourself. Before an upload it also removes metadata from your photos and from the cards it renders: EXIF, location, and the "content credentials" tag that LinkedIn would show as a label. It leaves that tag on images made with AI.
 
 ## Open Stanley vs the paid tools
 
@@ -103,13 +103,13 @@ docs/             HOW-IT-WORKS, DESIGN, RESEARCH, CONTRIBUTING, research notes
 
 `skills/stanley/references/why-these-rules.md` has the failure log they come from.
 
-## What about a "humanizer"?
+## Is this a "humanizer"?
 
-There isn't one, on purpose. And there is a watermark to think about: since 2 August 2026 every word Claude generates carries Anthropic's SynthID-Text watermark, in the API, Claude Code and Cowork, no opt-out. Anthropic's own wording: light edits probably won't remove it, a complete rewrite will, and when Claude only proofreads a person's text there's very little for the watermark to attach to. That is the same conclusion the detector research reaches from the other side, so the plugin's answer is the same: keep as many words as possible yours. Commercial humanizers are themselves models with a detectable style (Pangram ships a classifier for them), and they make text worse for readers. The protection here is structural: the claim comes from you, the draft is an edit of your material with your own posts as the few-shot set, `stanley-audit` blocks the measured tells (vocabulary, "not X but Y", staccato lines, em-dash density, bold lists, bait closers, hashtags), a critic agent reads as your audience, and you make the last pass, which is recorded as training data. If you have detector API keys, `audit` reports their scores as information; it never rewrites to game them. When you want none of the text to be model-written, `humanpass` inverts the pipeline: Claude writes a structured brief (claim, facts with sources, forbidden terms, length, ending, a one-screen style guide), a human writes the post (you, a retained editor, or a writer hired by API at ~$1.50–2 on Prolific, cents on Microworkers, $6–9 on Textbroker), and `stanley-brief verify` checks facts, terms, length, and that the result is a real rewrite (3-gram overlap with any model draft under 25%).
+No. It does not rewrite text to pass AI checkers and makes no claim that it can. It is a style editor that starts from your material: the claim comes from you, the draft is an edit of your words with your own posts as the examples, `stanley-audit` blocks stock phrasing (vocabulary, "not X but Y", staccato lines, em-dash density, bold lists, bait closers, hashtags), a critic agent reads as your audience, and you make the last pass. If someone asks whether AI helped, say yes. When you want a post written by a person, `humanpass` has Claude write a brief (claim, facts with sources, length, a one-screen style guide) and a human writes the post: you, a retained editor, or a writer hired by API at ~$1.50-2 on Prolific, cents on Microworkers, $6-9 on Textbroker. Every paid task and every payment needs your yes.
 
 ## Recommended MCPs
 
-The plugin works with whatever you have connected and suggests, once, one server per gap from `skills/stanley/references/recommended-mcps.md`: Buffer or Typefully for posting, the official X MCP for X search and analytics, Pam Memory & Notetaker for meetings and memory in one server (built by the author's company, so read that as a maintainer's pick; Fathom/Granola/Fireflies work the same for transcripts), Exa for fact-checking (no key needed), Replicate or Recraft for images, Canva for carousels, Deepgram for voice notes, Slack for approvals, GPTZero or Pangram for detection scores, Prolific for the paid human lane. The plugin declares no servers; it names them and you connect what you want. No LinkedIn scrapers, ever.
+The plugin works with whatever you have connected and suggests, once, one server per gap from `skills/stanley/references/recommended-mcps.md`: Buffer or Typefully for posting, the official X MCP for X search and analytics, Pam Memory & Notetaker for meetings and memory in one server (built by the author's company, so read that as a maintainer's pick; Fathom/Granola/Fireflies work the same for transcripts), Exa for fact-checking (no key needed), Canva for carousels, Deepgram for voice notes, Slack for approvals, Prolific for the paid human lane. The plugin declares no servers; it names them and you connect what you want. No LinkedIn scrapers, ever.
 
 ## How it learns, and how it experiments
 
@@ -119,11 +119,11 @@ The plugin works with whatever you have connected and suggests, once, one server
 
 ## Visuals
 
-`stanley-preview` renders any draft as a LinkedIn or X card with the "…more" fold marked and per-tweet counts (this is the "Edit this draft" image the paid product sends, with the fold added). `visuals` also covers charts from your own numbers, PDF carousels for LinkedIn documents, source screenshots, and image-generation MCPs if you have one connected. No stock imagery, no generated illustrations by default.
+`stanley-preview` renders any draft as a LinkedIn or X card with the "…more" fold marked and per-tweet counts (this is the "Edit this draft" image the paid product sends, with the fold added). `visuals` also covers charts from your own numbers, PDF carousels for LinkedIn documents, and source screenshots. No stock imagery and no AI-generated images: it does not call an image model.
 
 ## Why it works in 2026
 
-LinkedIn silently demotes "generic AI" posts (May 2026) and a million people have clicked "seems like AI slop" (Aug 2026). Detectors measure post-training style, not authorship: text that starts as your words and is edited by a model reads human to both readers and classifiers; text generated from a prompt and then "humanized" does not. The biggest AI builders on LinkedIn now write "no AI was used" on their posts. Open Stanley is built for that environment: it only ever edits what you gave it, and it shows you the receipt. The research behind this is in `docs/research/` and `docs/RESEARCH.md`.
+LinkedIn silently demotes "generic AI" posts (May 2026) and a million people have clicked "seems like AI slop" (Aug 2026). The biggest AI builders on LinkedIn now write "no AI was used" on their posts. Open Stanley is built for that environment: it only ever edits what you gave it, and it shows you the receipt. The research behind this is in `docs/research/` and `docs/RESEARCH.md`.
 
 ## Vault
 
@@ -137,7 +137,7 @@ Two modes. **Laptop mode (default):** the vault is a plain folder inside your de
 
 ## Tests, versioning, CI
 
-`make test` (inside `open-stanley/`) runs the deterministic audit fixtures and the unit tests (`tests/`, 68 at 0.21.1: audit rules, vault ledger, stats and experiments, preview rendering, plugin structure and version consistency, public claims). `.github/workflows/ci.yml` runs them on every push. Versions are semver in `.claude-plugin/plugin.json`, mirrored in `marketplace.json` and `CHANGELOG.md`; a test fails if they disagree. Behavioral evals for the skills live in `tests/evals/evals.json` and run through Anthropic's skill-creator (blind A/B against the previous version).
+`make test` (inside `open-stanley/`) runs the deterministic audit fixtures and the unit tests (`tests/`, 68 at 0.22.0: audit rules, vault ledger, stats and experiments, preview rendering, plugin structure and version consistency, public claims). `.github/workflows/ci.yml` runs them on every push. Versions are semver in `.claude-plugin/plugin.json`, mirrored in `marketplace.json` and `CHANGELOG.md`; a test fails if they disagree. Behavioral evals for the skills live in `tests/evals/evals.json` and run through Anthropic's skill-creator (blind A/B against the previous version).
 
 ## Related open-source projects
 

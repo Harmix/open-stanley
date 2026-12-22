@@ -1,6 +1,6 @@
 ---
 name: visuals
-description: Make the images that go with content — a feed-accurate preview card of a draft (LinkedIn or X, fold marked) so the user reviews the real thing, a simple chart from the user's own numbers, a PDF carousel for LinkedIn documents, a screenshot of a source, or an image via any image-generation MCP the user has. Use when the user asks "show me how it will look", "make a visual for this", "turn these numbers into a chart", "make a carousel", or when write hands over a draft (a preview is always attached).
+description: Make the images that go with content — a feed-accurate preview card of a draft (LinkedIn or X, fold marked) so the user reviews the real thing, a simple chart from the user's own numbers, a PDF carousel for LinkedIn documents, or a screenshot of a source. Use when the user asks "show me how it will look", "make a visual for this", "turn these numbers into a chart", "make a carousel", or when write hands over a draft (a preview is always attached).
 ---
 
 # Visuals
@@ -25,9 +25,11 @@ When a story is a how-to or a list of steps with a result, a native document (PD
 
 A screenshot of the source (the dashboard number, the email, the paper's abstract with date visible) is the strongest specificity move in the creators studied (Zaremba posts his own inbox). Take it with the browser tool, crop to the fact, redact anything under the user's private line (`my-human.md`), save to `drafts/<slug>.assets/`.
 
-## 5. Generated imagery
+## 5. No generated imagery
 
-Not by default, and only when the user asks for it in this session. Image-model output reads as AI in the 2026 feeds the same way generic AI text does, and LinkedIn labels C2PA-signed generated images. The default image for a post is a real photo the user has (`inbox/`) or an HTML-rendered card from `stanley-preview` (a screenshot of a source, a chart from their numbers). Before attaching any image the user did not make themselves this session, check its metadata for a generation marker (C2PA/JUMBF manifest, IPTC `DigitalSourceType` of `trainedAlgorithmicMedia`: `exiftool -a -G1 <file> | grep -i -E 'c2pa|jumbf|DigitalSourceType'`) and say so if one is present. Every image the plugin itself renders (preview cards, charts) must go through `stanley-vault image-clean` before upload when it was rendered anywhere but the user's own machine: cloud sandboxes stamp PNGs with a C2PA manifest and LinkedIn labels the post "Content credentials". `stanley-preview` strips its own output; charts made with matplotlib or a browser screenshot do not, so clean them.
+This plugin does not make images with an image model, and does not call one for the user. The image for a post is a real photo the user has (`inbox/`), a screenshot of a source, or a card or chart rendered from their own text and numbers. If the user brings an image made with AI, say so when its metadata shows it (`exiftool -a -G1 <file> | grep -i -E 'c2pa|jumbf|DigitalSourceType'`) and leave that marker in place: never run `image-clean` on it.
+
+`stanley-vault image-clean` is for what the plugin renders itself (preview cards, charts) and for the user's own photos and screenshots: it removes EXIF, location and the sandbox's content credentials.
 
 ## 6. Recap and orbit cards (optional)
 
@@ -35,6 +37,6 @@ For users who like the daily card: `stanley-preview` HTML templates can be exten
 
 ## Rules
 
-- No stock imagery, no text-heavy quote cards, no image-model output unless the user asked for it this session.
+- No stock imagery, no text-heavy quote cards, no image-model output.
 - Every visual maps to a receipt or to the draft itself.
 - Save assets next to the draft so `publish` attaches the right file.

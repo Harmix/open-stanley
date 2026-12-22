@@ -4,54 +4,7 @@ Three sections. Confidence tags: **[A]** primary/official or peer‑reviewed · 
 
 ---
 
-## Section 1 — AI‑text detection, stylometry, and platform enforcement in 2026
-
-### 1.1 How the detectors actually work
-
-Three technical families, in rough order of how much they matter commercially in 2026:
-
-| Family | Mechanism | Who uses it |
-|---|---|---|
-| **Statistical / zero-shot** | Score text by *perplexity* (how surprising each token is to a reference LM) and *burstiness* (variance in sentence-level perplexity/length). Human writing is high-perplexity and high-variance; instruction-tuned LLM output is low-perplexity and metronomic. Modern variants: **Binoculars** (ratio of two LMs' cross-perplexity), **FastDetectGPT** (curvature of the log-likelihood surface). | GPTZero's original 2023 method; still the academic baseline. |
-| **Supervised neural classifiers** | Fine-tuned transformers trained on large paired human/AI corpora; learn *post-training artifacts* (RLHF style) rather than "AI-ness" per se. | Pangram, Originality.ai, Copyleaks, Turnitin, GPTZero's current stack (which layers classifiers over the perplexity features). |
-| **Watermarking** | Provider-side. **SynthID-Text** biases the sampling distribution via a tournament over a keyed pseudorandom function; detection requires the key. Open-sourced and shipped in Hugging Face Transformers ≥ v4.46.0. | Google/Gemini. Effectively *nobody else* for text. |
-
-Key structural facts:
-
-- **Watermarking is a dead letter for third-party detection of social text.** SynthID-Text is open source and running across Gemini, and the 2026 SynthID coalition announcements (OpenAI, NVIDIA, ElevenLabs, post–Google I/O May 2026) are about **images and audio**, not text. C2PA 2.1 became an ISO standard with 6,000+ member orgs, but C2PA is metadata attached to media files — it does not travel with a pasted paragraph. EU AI Act Art. 50 disclosure duties bit on **2 Aug 2026**, with provider-side watermarking obligations landing **2 Dec 2026** — again, mostly synthetic media. **[B/C]**
-- **OpenAI has no detector and no text watermark in the wild.** Its own AI Text Classifier was withdrawn in July 2023 for low accuracy and has never returned; reporting through 2025–26 says OpenAI built a text watermarking scheme internally but declined to ship it, citing evasion-triviality and user-base harm. Its public position remains that reliable post-hoc text detection is not achievable. **[B]**
-- Practical consequence: **all detection you will encounter on social platforms is classifier-based stylometry**, with all the failure modes that implies.
-
-### 1.2 Real accuracy and false-positive rates (independent studies)
-
-The honest summary: **Pangram is a genuine step-change on clean, unmodified LLM output, and near-useless guarantees survive contact with rewriting.**
-
-**University of Chicago Booth — Jabarian & Imas, *Artificial Writing and Automated Detection* (Aug 2025), 3,984 texts across genres [A]**
-
-| Detector | False positive rate | False negative rate |
-|---|---|---|
-| Pangram | 0.001 | 0.01 |
-| Originality.ai | 0.002 | 0.035 |
-| GPTZero | 0.007 | 0.06 |
-| Open-source RoBERTa detector | ~0.30–0.69 | — |
-
-Short passages degrade everything: FPRs rise to ~1% (Pangram) and ~2.4–3% (GPTZero, Originality.ai) on short text.
-
-**Vrije Universiteit Brussel (June 2026), peer-reviewed, 160+ academic papers [A]** — on fully AI-generated text: Pangram 97.5% detection at 0% FPR; **Turnitin, Copyleaks and GPTZero each detected 0%**. That result is startling enough to warrant caution (it is reported via Pangram's own roundup and likely reflects specific settings/thresholds), but it is a peer-reviewed paper, and it is directionally consistent with the ESL and adversarial literature.
-
-**University of Maryland (2025), humanized text [A/C]** — Pangram 99.3% detection at 2.7% FPR against humanizers; GPTZero 85.3% at 0.7% FPR.
-
-**Vendor counter-claim [C]** — GPTZero's own head-to-head (Oct 2025, updated Apr 2026) reports GPTZero 99.6% accuracy / 0.13% FPR vs Pangram 97.5% / 0.20%, and argues Pangram is weaker on o3, Gemini 2.5 Pro and paraphrase. Vendor benchmarks on self-chosen datasets; note the direct contradiction with Booth.
-
-**The non-native-speaker problem [A]** — Liang et al. (*Patterns*, 2023) found 7 detectors misclassified **61.3%** of non-native TOEFL essays as AI. Pangram claims 0.00% on that exact set and ~0.03% across four ESL corpora **[C, vendor]**. This is the single biggest fairness liability in the field and the reason most universities backed out.
-
-**Adversarial robustness — the important 2026 result [A]**
-
-- **ARB benchmark (arXiv 2607.29539, 31 Jul 2026)**: detectors trained on direct LLM generation collapse on **human-origin text rewritten by an LLM**. Binoculars: 0.935 → **0.151** TPR@1%FPR (a 78-point drop). FastDetectGPT: 0.912 → 0.308. But when *LLM* text is rewritten by an LLM, recall holds at ~78–83%. So: "AI drafts, human-ish source" defeats detectors far more than "AI rewrites AI."
-- **"Base Models Look Human To AI Detectors" (arXiv 2605.19516, 19 May 2026)**: text from **base** (non-instruction-tuned) models scores ~96.7% human on GPTZero vs ~30.3% for the instruct version of the *same* model. Their HIP method (Humanization by Iterative Paraphrasing — minimally fine-tune a base model into a paraphraser, run ≤10 rounds) reliably flips commercial detectors. **Detectors are measuring RLHF style, not machine authorship.** This is the most load-bearing finding in this whole section.
-- **Adversarial Paraphrasing (arXiv 2506.07001)**: universal humanization attack, generalizes across detectors.
-
-**Institutional retreat [B]** — universities that switched Turnitin's AI detector off: UBC (Apr 2023), Pittsburgh (Jun 2023), Boston University (Jul 2023), **Vanderbilt (Aug 2023 — the canonical case; ~750 of 75,000 papers would be wrongly flagged at a "<1%" FPR)**, Georgetown (Oct 2023), Michigan State, Toronto, Manchester. Turnitin's own claim is <1% document-level, ~4% sentence-level.
+## Section 1 — Stylometry and platform enforcement in 2026
 
 ### 1.3 The stylometric surface — what actually gets flagged
 
@@ -121,7 +74,7 @@ LinkedIn was 35% of the scanned corpus but produced **62% of all AI content**. R
 
 **Medium** — banned AI-generated content from the **Partner Program** (paywalled/monetized content) in 2024; enforcement is human + heuristic and widely described as porous. **Threads/Meta** — no text-level AI labeling found; Meta's AI labeling program is media-only (C2PA/IPTC metadata). **YouTube** — moved auto-labels from the collapsed description to directly under the player in **May 2026**, non-removable **[B]**.
 
-**Bottom line for a LinkedIn-focused workflow:** the operative risks in 2026 are, in order: (1) LinkedIn's undisclosed-FPR classifier silently capping your reach at your first-degree network; (2) a reader clicking "seems like AI slop," which both hides the post for them and feeds LinkedIn's training data; (3) reputational damage from a third party running Pangram on your text and screenshotting the result. Nothing removes the post. Nothing labels it publicly. The penalty is invisible.
+**Bottom line for a LinkedIn-focused workflow:** the operative risks in 2026 are, in order: (1) LinkedIn's undisclosed-FPR classifier silently capping your reach at your first-degree network; (2) a reader clicking "seems like AI slop," which both hides the post for them and feeds LinkedIn's training data. Nothing removes the post. Nothing labels it publicly. The penalty is invisible.
 
 ### 1.5 What makes text read as *human* — to people, not machines
 
@@ -138,30 +91,21 @@ LinkedIn was 35% of the scanned corpus but produced **62% of all AI content**. R
 | Shoulder & elbow surgery abstracts | Journal reviewers | 62% |
 | Plastic surgery residency statements | 2 veteran surgeons | 65.9% |
 
-And the **decoder finding**: readers rate AI-generated short stories *higher* than human ones — until they are told a machine wrote them, at which point ratings collapse. **The penalty is disclosure, not quality.** Which means the thing that makes text read as human to readers is not craft in the abstract; it is the presence of things a machine could not have known.
-
 **What consistently reads as human (synthesized across the above plus the Wikipedia taxonomy):**
 
-- **Specificity that could only be first-hand**: a named person, a real number, a date, a place, a price, a thing that went wrong. Detectors and readers converge here — LLM output is generically true; humans are specifically true.
+- **Specificity that could only be first-hand**: a named person, a real number, a date, a place, a price, a thing that went wrong. LLM output is generically true; humans are specifically true.
 - **Unevenness**: variable sentence length, one paragraph that runs long because the thought did, a fragment, an aside that doesn't advance the argument.
 - **A position with a cost** — an opinion that could lose you something. Generic hedging is the single strongest "AI" signal to a human reader.
 - **Register mismatches and idiolect**: your own recurring words, your own dumb metaphors, your own punctuation habits.
 - **Retained imperfection**: a typo is a costly signal; so is an unhedged overstatement.
 - **No closing engagement-bait question.**
 
-**Do "humanizer" tools work?** Split verdict, and the split is the useful part.
-
-- Against **statistical/zero-shot** detectors and older classifiers: **yes, decisively** — ARB and Adversarial Paraphrasing both show 60–78 point drops.
-- Against **Pangram specifically**: **no** — Maryland 2025 measured 99.3% detection on humanized text at 2.7% FPR; Pangram markets a dedicated "Humanizers" classifier that detects the *humanizer's own* stylistic fingerprint. Commercial humanizers (Undetectable AI, StealthGPT, WriteHuman, Phrasly) are locked in a version-race they are structurally losing, because each humanizer is itself a model with a detectable style.
-- The one approach that *does* work on commercial detectors is the academic one: **HIP / base-model iterative paraphrasing** (arXiv 2605.19516) — because it removes the RLHF artifact rather than layering a second one on top. Not available as a consumer product.
-- Practical reading: **buying a humanizer is a bad bet; writing from real material is not.** The thing that beats Pangram is text whose *source* is human, per ARB's H2L finding — human-origin content that an LLM rewrote is near-undetectable (TPR 0.151), while LLM-origin content stays detectable even after rewriting (TPR 0.83).
-
 **Best practices for writing in a real person's voice (agent-facing):**
 
 1. **Few-shot with their own corpus, not a style description.** Feed 15–40 of the person's actual posts verbatim. Descriptions of voice ("punchy, contrarian, warm") produce the generic register; examples produce the idiolect. Bias sampling toward their *highest-engagement* and *most-recent* posts.
 2. **Editing diffs as the real training signal.** Every time the human edits a draft, store `(draft, final)` and derive rules from the delta. The diff is a far higher-information signal than any prompt — it captures what they *remove* (which is usually the AI-isms) as much as what they add. Accumulate these into a **voice profile**: banned words, preferred sentence-length distribution, hook patterns they actually use, topics they refuse, punctuation habits, whether they use em dashes at all.
 3. **Ban-list + measured targets, not vibes.** Hard-ban the excess-vocabulary list (delve, leverage, harness, pivotal, intricate, meticulous, underscore, showcase, realm, testament, landscape, navigate, unlock, elevate, robust, seamless, tapestry, ever-evolving). Cap em-dash density at the human band (~0.1/100 words). Enforce sentence-length variance. Ban tricolons, "not X but Y," bolded-term lists, and the closing question.
-4. **Source-first drafting.** Start from raw human material — a voice memo, a Slack rant, meeting notes, a real anecdote — and have the model *edit* rather than *generate*. This is exactly the ARB H2L regime that detectors fail on, and it is also the regime that produces text readers rate as human, because it contains things only the person knows.
+4. **Source-first drafting.** Start from raw human material — a voice memo, a Slack rant, meeting notes, a real anecdote — and have the model *edit* rather than *generate*. It contains things only the person knows.
 5. **Human final pass.** Which is Section 2.
 
 ---
@@ -464,8 +408,8 @@ MIT, **582 stars / 91 forks**, "Content engineering by Creative Content Crafts."
 | Skill | Function |
 |---|---|
 | Post Writer | 20 hook formulas, founder-specific angles |
-| **Post Audit** | Checks drafts against **2026 algorithm rules and AI-detection patterns** |
-| **Humanizer** | *"Strips em dashes, AI vocabulary ('leverage', 'delve', 'harness'), rule-of-three lists."* Sub-tools: **AI-emoji density scorer** and a **multi-detector spread tester (GPTZero, Originality.ai, ZeroGPT, Sapling, Copyleaks)** |
+| **Post Audit** | Checks drafts against **2026 algorithm rules** |
+| **Humanizer** | *"Strips em dashes, AI vocabulary ('leverage', 'delve', 'harness'), rule-of-three lists."* |
 | Comment Drafter | Comments from a post URL |
 | Reply Handler | Handles LinkedIn's thread flattening |
 | Hook Extractor | Reverse-engineers hooks from viral posts |
@@ -482,7 +426,7 @@ codex:    codex plugin marketplace add sergebulaev/linkedin-skills
 generic:  see the repo's own install instructions
 claude.ai: Skills → Add from GitHub
 ```
-Its voice rules across all 11 skills prohibit em dashes, AI vocabulary, and vague adjectives in favor of specificity — i.e. it encodes the Wikipedia taxonomy. **Notably absent: Pangram** from its detector spread — a real gap given Pangram is what Substack runs and what the independent literature ranks first.
+Its voice rules across all 11 skills prohibit em dashes, AI vocabulary, and vague adjectives in favor of specificity — i.e. it encodes the Wikipedia taxonomy.
 
 Others in the Claude ecosystem: `linkedin-post-writer` and `social-media-post-writer` on mcpmarket.com; `linkedin-skills` mirrored on mdskills.ai and skillsllm.com. Nothing with comparable depth.
 
@@ -521,28 +465,17 @@ Third-party OpenClaw posting integrations: **Upload-Post**, **AdaptlyPost**. **N
 
 ---
 
-## Cross-cutting synthesis (three things worth acting on)
+## Cross-cutting synthesis
 
-1. **The detection arms race has an asymmetry you can exploit legitimately.** ARB shows detectors collapse on **human-origin text rewritten by an LLM** (TPR 0.151) but hold on **LLM-origin text rewritten by an LLM** (TPR 0.83). This is not a loophole — it is the same fact as "readers want things only you know." A pipeline that starts from the person's raw material (voice memo, Slack message, meeting note) and uses the model to *edit* is simultaneously the most detector-resistant, the most reader-authentic, and the most defensible. A pipeline that generates from a topic prompt and then runs a humanizer is the opposite on all three.
-
-2. **The binding constraint on LinkedIn in 2026 is an undisclosed-FPR classifier, not a label.** LinkedIn suppresses distribution without telling anyone, claims 94% accuracy, and has published no false-positive rate — while a million users have now hand-labeled "AI slop" for its training set. Substack, by contrast, discloses and lets writers add a "How I make this" statement. The defensive posture differs by platform: on Substack, disclose and own it; on LinkedIn, there is nothing to disclose to and the only lever is not tripping the classifier.
-
-3. **The human-in-the-loop step is cheap and the marketplace step mostly isn't.** MCP elicitation plus an n8n/Pipedream Slack approval costs nothing, adds seconds, and generates the editing-diff corpus that is the single best voice-training signal available. Upwork's MCP (Aug 2026) is the only marketplace with a real, official, OAuth'd agent interface, and it deliberately keeps a human on writes and payments. Everything genuinely autonomous — human-mcp.io, Tendem, RentAHuman — is either unverified in liquidity, opaque in pricing, or pointed at the wrong kind of work.
+1. **The human-in-the-loop step is cheap and the marketplace step mostly isn't.** MCP elicitation plus an n8n/Pipedream Slack approval costs nothing, adds seconds, and generates the editing-diff corpus that is the single best voice-training signal available. Upwork's MCP (Aug 2026) is the only marketplace with a real, official, OAuth'd agent interface, and it deliberately keeps a human on writes and payments. Everything genuinely autonomous — human-mcp.io, Tendem, RentAHuman — is either unverified in liquidity, opaque in pricing, or pointed at the wrong kind of work.
 
 ---
 
 ## Sources
 
 **Section 1 — detection, stylometry, platforms**
-- [Pangram — Third-Party Evaluations](https://www.pangram.com/blog/third-party-pangram-evals)
 - [Pangram — AI Content Is Everywhere on Social Media, Especially LinkedIn](https://www.pangram.com/blog/ai-in-your-feed)
-- [Pangram — All About False Positives in AI Detectors](https://www.pangram.com/blog/all-about-false-positives-in-ai-detectors)
-- [Pangram technical report (arXiv 2402.14873)](https://arxiv.org/html/2402.14873v3)
-- [GradPilot — AI Detector False Positive Rates Compared (2026)](https://gradpilot.com/news/ai-detector-false-positive-rates-compared)
-- [GradPilot — Colleges That Disabled AI Detectors tracker](https://gradpilot.com/news/colleges-that-disabled-ai-detectors)
-- [GPTZero vs. Pangram benchmark (vendor)](https://gptzero.me/news/gptzero-vs-pangram/)
 - [ARB: Matched Authorship-Rewriting Benchmark (arXiv 2607.29539, Jul 2026)](https://arxiv.org/html/2607.29539v1)
-- [Base Models Look Human To AI Detectors (arXiv 2605.19516, May 2026)](https://arxiv.org/html/2605.19516v1)
 - [Adversarial Paraphrasing (arXiv 2506.07001)](https://arxiv.org/abs/2506.07001)
 - [DAMAGE: Detecting Adversarially Modified AI Generated Text (arXiv 2501.03437)](https://ar5iv.labs.arxiv.org/html/2501.03437)
 - [Delving into LLM-assisted writing in biomedical publications: excess vocabulary (arXiv 2406.07016)](https://arxiv.org/html/2406.07016v5)
@@ -569,12 +502,6 @@ Third-party OpenClaw posting integrations: **Upload-Post**, **AdaptlyPost**. **N
 - [MediaFast — Is AI-generated content allowed on Reddit? (2026 rules)](https://www.mediafa.st/is-ai-generated-content-allowed-on-reddit)
 - [Vucense — r/programming bans generative content](https://vucense.com/privacy-sovereignty/digital-independence/reddit-programming-ai-content-ban-2026/)
 - [AlternativeTo — Medium bans AI content from Partner Program](https://alternativeto.net/news/2024/4/medium-bans-ai-generated-content-from-its-partner-program-upholding-human-storytelling)
-- [SynthID / C2PA watermarking in 2026](https://www.buildmvpfast.com/blog/synthid-content-provenance-c2pa-watermarking-ai-2026) · [SynthID explained](https://www.textsight.ai/blog/google-synthid-watermarking-explained/) · [AI watermarking 2026: Google, OpenAI, Anthropic](https://wp-nitin.com/blog/ai-watermarking-google-openai-anthropic/)
-- [OpenAI Text Classifier discontinued](https://gowinston.ai/openai-text-classifier-ai-detector-discontinued/) · [The quiet death of the OpenAI classifier](https://paperbleach.ai/post/openai-shut-down-its-own-detector-what-it-means)
-- [CASRAI — AI detector false positives: 2026 update](https://casrai.org/news/ai-detector-false-positive-controversies-2026)
-- [Turnitin false positives 2025–2026](https://www.popularai.org/p/these-turnitin-false-positives-in)
-- [DataFloq — Pangram is nearly perfect in the lab; publishing treats its score like a verdict](https://datafloq.com/pangrams-ai-detector-is-nearly-perfect-in-the-lab-publishing-is-treating-its-score-like-a-verdict/)
-- [StealthGPT review tested against 6 detectors](https://phrasly.ai/blog/stealthgpt-review-does-it-work) · [Best AI humanizers tested](https://theairankings.com/best-ai-humanizer/)
 
 **Section 2 — human-in-the-loop marketplaces**
 - [Upwork — MCP: Hire with AI Agents (product page)](https://www.upwork.com/ai/mcp)

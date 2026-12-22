@@ -7,7 +7,7 @@ Two commands.
          → prints a JSON brief for a human writer: the claim, the facts with sources, required
            and forbidden terms, length, ending style, and a short negative style guide drawn
            from voice.md. No prose. A human who is handed prose lightly edits it; a human who
-           is handed a brief writes, and only written text is free of any model watermark.
+           is handed a brief writes.
 
   verify BRIEF.json HUMAN.txt [--draft CLAUDE_DRAFT.txt]
          → checks the returned text: every fact string present, no forbidden term, length in

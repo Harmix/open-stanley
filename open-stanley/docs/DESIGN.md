@@ -86,7 +86,7 @@ The `stanley-vault` helper script abstracts read/write over all three so skills 
 
 ## 3. The writing pipeline (opening the black box)
 
-The research says one thing loudly: detectors and readers both key on *whether the claim could only have come from this person*, and LinkedIn now demotes the generic. So the pipeline is ordered to make generation impossible without human-origin material.
+The research says one thing loudly: readers key on *whether the claim could only have come from this person*, and LinkedIn now demotes the generic. So the pipeline is ordered to make generation impossible without human-origin material.
 
 **Step 1 — Material, not topics.** `mine` asks the runtime which MCPs exist (see §5) and pulls candidate material: last week's meetings (Pam, Fathom, Granola…), Slack threads the user wrote, sent emails, calendar events, docs edited, the inbox folder, and the user's own recent posts and comments. It writes *story* files with receipts. Nothing without a receipt enters the stories index. (This kills Zaremba's "fake stories that fit the viral pattern".)
 
@@ -100,15 +100,14 @@ The research says one thing loudly: detectors and readers both key on *whether t
 - Platform rules: hashtags (0), links in body (0), length band, hook length, engagement-bait phrases, polls
 - Receipt check: every number, name, date, paper, or "study" in the draft must map to a story file with a source; every "news" item must be dated within the user's freshness window (Nazar: today)
 - Self-plagiarism: cosine similarity against `ledger/posts.jsonl` hooks and bodies; block above a threshold ("almost a copycat of my post")
-- Optional detector spread: GPTZero / Originality / Pangram APIs if the user adds keys; reported, not treated as truth
 
 **Step 5 — Critic.** A subagent reads the draft as the target reader ("AI-native founder, sees 200 posts a day") and answers three questions: would I stop scrolling, is there anything here only this author could know, what would I cut. Its notes go to the user with the draft, not into another rewrite loop.
 
-**Step 6 — Human pass with diff capture.** The user edits (in chat, in the file, or in a Slack/MCP-elicitation approval). The `(draft, final)` pair is written to `learn/diffs.jsonl`. No publish without this step unless the user has explicitly set `autonomous: true` for a lane.
+**Step 6 — Human pass with diff capture.** The user edits (in chat, in the file, or in a Slack/MCP-elicitation approval). The `(draft, final)` pair is written to `learn/diffs.jsonl`. No publish without this step.
 
 **Step 7 — Publish and track.** Through the adapter (§4). The ledger records the post; `recap` polls metrics at 1h, 24h, 7d and attaches them to the story ids used, so `strategy.md` can be updated with evidence ("stories with a number in the hook: 3.1x median").
 
-**Optional Step 6b — a second human.** If the user configures it: post the draft to a retained editor via the same Slack/approval channel, or open an Upwork MCP job with a fixed brief and budget (human confirms the hire). The skill never uses "humanizer" tools; the research shows they are themselves detectable and they make text worse for readers.
+**Optional Step 6b — a second human.** If the user configures it: post the draft to a retained editor via the same Slack/approval channel, or open an Upwork MCP job with a fixed brief and budget (human confirms the hire). The skill never uses "humanizer" tools; they make text worse for readers.
 
 ---
 
@@ -188,7 +187,7 @@ A later, optional "personal skill exchange": users who want to can publish their
 
 **Week 1 — MVP (usable by Nazar alone).** Vault (local + git), `onboard`, `mine` (Pam + Gmail + Slack + Notion + uploads), `write`, `audit` v1 (lexicon, structure, receipts, self-plagiarism), `publish` via browser for LinkedIn + X, `scout` via browser, ledger. Two scheduled-task templates (scout 10/22, recap 22). Diff capture on.
 
-**Week 2 — Rituals + learning.** Soapbox, weekly drafts, repackage, orbit; Layer-1 learning proposing rules; critic and fact-checker agents; detector spread optional; evals seeded from the export (Nazar's real drafts and finals are a ready-made test set).
+**Week 2 — Rituals + learning.** Soapbox, weekly drafts, repackage, orbit; Layer-1 learning proposing rules; critic and fact-checker agents; evals seeded from the export (Nazar's real drafts and finals are a ready-made test set).
 
 **Week 3 — Ship.** README, demo, marketplace submissions, ClawHub/skills.sh, launch posts drafted by the skill from its own logs, the 20 DMs.
 
@@ -200,6 +199,6 @@ A later, optional "personal skill exchange": users who want to can publish their
 
 1. Vault backend default for scheduled runs: private GitHub repo (my recommendation) vs Notion vs Drive.
 2. Should LinkedIn publishing be browser-only (safe, no ToS question for the plugin itself) or also support third-party posting MCPs?
-3. Autonomy default: approve-everything (recommended for launch) vs auto-post comments that pass audit.
+3. Autonomy: decided. Every post and comment needs approval of the exact text; there is no auto-post.
 4. Name and license: "open-stanley" is descriptive but leans on their trademark; alternatives: "headofcontent", "ghost", "stanly-oss". MIT or Apache-2.0 (ClawHub requires MIT-0 for its listing).
 5. Whether the first public post is the Stanley story (it is the strongest hook, but it burns the relationship with a team you negotiated a deal with and promised a testimonial to).

@@ -1,19 +1,19 @@
 ---
 name: humanpass
-description: Get a post written or fully rewritten by a human — the user themselves (default), a retained editor, or a paid writer hired through an API (Prolific, Microworkers, Textbroker, human-mcp.io, Upwork MCP) — from a structured brief rather than from model prose, so the final text is human-authored and carries no model watermark. Use when the user asks for a human rewrite, "hire someone to rewrite this", a second pair of eyes, "make sure this passes AI detection", or when strategy.md marks a lane as human-written.
+description: Get a post written by a human (the user themselves by default, a retained editor, or a paid writer hired through an API such as Prolific, Microworkers, Textbroker, human-mcp.io or Upwork MCP) from a structured brief instead of from model prose, so the words really are a person's. Use when the user asks for a human writer, "hire someone to write this", a second pair of eyes, or when strategy.md marks a lane as human-written.
 ---
 
 # Human pass
 
-Since 2 August 2026 every word Claude generates carries a SynthID-Text watermark, in Claude, Claude Code, Cowork, and the API, with no opt-out. Anthropic's own wording: "light editing probably won't remove the watermark completely; a complete rewrite where every word is replaced will," and when Claude proofreads a person's text "there's very little for the watermark to attach to." Independent work says the same about classifiers: lightly edited model prose still gets flagged 40–80% of the time by GPTZero/Pangram, while the other direction (a person writes, a model tidies) is close to undetectable and, more importantly, is honestly human.
+Some posts should be written by a person: the user wants the words to be theirs, or wants a writer's ear on something that matters. A human polishing Claude's draft does not give them that; the sentences are still the model's. So the order is reversed: **Claude produces a brief, a human writes, Claude checks the facts.** The writer never sees model prose.
 
-So the human pass is not "a human polishes Claude's draft." That costs money and defeats nothing. It is: **Claude produces a brief, a human writes, Claude verifies.** The writer never sees model prose.
+This is not a way to hide that AI was used. If the user asks for text that passes an AI check, say the plugin does not do that, and offer to help them write it themselves. If a publication, school or client has a rule about AI help, follow it and say what was used.
 
 ## 1. Who writes
 
 | Tier | Who | Cost | Latency | When |
 |---|---|---|---|---|
-| 0 (default) | **The user**, from a voice note or three typed lines, with Claude only structuring | free | minutes | Every post, if they'll do it. Their words, their watermark-free text, their best voice |
+| 0 (default) | **The user**, from a voice note or three typed lines, with Claude only structuring | free | minutes | Every post, if they'll do it. Their words, their best voice |
 | 1 | **A retained editor** reached through the user's `notify` channel (Slack/Telegram/email), briefed once with the style guide | $50–500/post, or a monthly retainer | hours | Users who already have one |
 | 2 | **Prolific (AI Task Builder)** via REST/CLI: native-English filter, style guide as `rich_text` blocks, ~8-minute task | ~$1.50–2.20 per 250 words all-in ($8/hr floor + ~40% fee) | minutes–hours | The default paid lane: scriptable end to end, vetted pool |
 | 3 | **Microworkers API 2.0**: set your own price, country-filter to US/UK/CA, pay only on "satisfied" | $0.30–1.00 per task (+7.5–10% fee, $10 deposit) | minutes–hours | The cents lane; expect variance, use for volume or A/B against tier 2 |
@@ -32,7 +32,7 @@ If a Claude draft already exists, do not send it. Keep it only to run the overla
 
 ## 3. Placing the task
 
-- Tier 0: the Soapbox question, or "give me three lines on this and I'll shape them"; then Claude edits *their* text lightly (proofread mode), which is the watermark-free regime.
+- Tier 0: the Soapbox question, or "give me three lines on this and I'll shape them"; then Claude proofreads *their* text lightly and changes nothing else.
 - Tier 1: send the brief through `notify`; wait for the reply in the same channel; no chasing more than once a day.
 - Tier 2/3: create the task from the brief through the platform API (the platform is configured by the user in `my-human.md` under `humanpass:` with tier, API key location, budget per post, and country filter). Poll for completion; never auto-approve on receipt. Money: before creating any paid task, show the user the platform, the price and the cap and get a yes for that one task; the cap is $25 per post unless the user sets a lower one in `my-human.md`; never create a task or approve a payment under a standing setting.
 - Never use tier 2–5 for a `private` story, and never include the user's handles or company name unless `sensitivity: ok`.
@@ -44,7 +44,6 @@ If a Claude draft already exists, do not send it. Keep it only to run the overla
 - FAIL on: forbidden terms, hashtags, length outside band, wrong ending style, or **3-gram overlap above 25% with a model draft** (that means the writer edited instead of writing; request a revision, don't pay for it).
 - CHECK on: a fact not found verbatim (ask the writer or the user; a dropped number may be deliberate).
 - Then the normal path: `stanley-audit`, preview, the user's own final read. If the user edits the human text, store the diff; it's still voice data.
-- Optional detector scores (`audit`), reported as information. Never reject a human writer on a detector score alone; false positives on genuine human writing run 9–15% in 2026 studies.
 
 ## 5. Pay and record
 

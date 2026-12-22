@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """stanley-audit: deterministic lint for a social post draft.
 
-Checks a draft against (1) the AI-slop tells that LinkedIn's 2026 classifier,
-third-party detectors and human readers all key on, (2) platform rules,
+Checks a draft against (1) the stock AI phrasing that readers skip and
+LinkedIn's 2026 feed demotes, (2) platform rules,
 (3) receipts (every number/name/date must be backed by a story file),
 (4) self-plagiarism against the ledger, and (5) the user's own voice rules.
 

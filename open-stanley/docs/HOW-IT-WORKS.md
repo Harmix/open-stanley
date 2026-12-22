@@ -25,7 +25,7 @@ flowchart LR
   M --> G
 ```
 
-The step that matters most is the first arrow. Stanley generated a claim from a topic and then tried to make it sound like you. Here nothing is drafted until there is a story file with a `source:` line pointing at a real record (a Pam meeting id, a Slack permalink, an upload, a dated chat message), and a claim in your words. That is what fixes "fake stories that fit the viral pattern," and it is also what the detector research and Anthropic's watermark note both say survives: text that starts as your words and is edited by the model.
+The step that matters most is the first arrow. Stanley generated a claim from a topic and then tried to make it sound like you. Here nothing is drafted until there is a story file with a `source:` line pointing at a real record (a Pam meeting id, a Slack permalink, an upload, a dated chat message), and a claim in your words. That is what fixes "fake stories that fit the viral pattern." The text starts as your words and the model edits it.
 
 ## 3. The pieces
 
@@ -54,7 +54,7 @@ Thirteen `SKILL.md` files. Each is instructions plus references; Claude loads th
 | `onboard` | Reads the LinkedIn creator analytics (top posts by impressions, then engagements) before the feed; asks which post you think did best and treats a mismatch as a missed read; reports top-by-reach and top-by-pull separately; three lanes; builds `voice.md` from your real posts; asks the private line; first stories; one MCP per gap | Run on you 2026-09-12; first pass named the wrong best post (read the feed, not the analytics), fixed the same day; the miss is recorded in `skills/onboard/references/onboarding-misses.md` |
 | `mine` | Pulls stories from every source with receipts; Pam `retrieve_memory` is a lead, `get_meeting_summary` is the receipt | Pam path tested live (returned three numbered stories from your last two weeks; note its `sources: []`, hence the receipt rule) |
 | `write` | Edit story + claim into a post using your exemplars and, if asked, a creator's shapes; tags lane/shape/experiment; audit; critic; preview card; one question back to you | Prose; scripts it calls are tested |
-| `audit` | Runs the linter; adds the editor checks the linter can't do (is the claim yours, is it fresh, is it new, watermark share) | Linter tested on your export |
+| `audit` | Runs the linter; adds the editor checks the linter can't do (is the claim yours, is it fresh, is it new, whose words) | Linter tested on your export |
 | `scout` | Reads LinkedIn and X feeds via your browser, hard filters (yours / already shown / stale / announcements), scores lane fit and "adjacent viral", drafts 1–3 sentence comments, posts approved ones via the browser (X reply box works where the API refused) | Prose; browser mechanics are the same ones used to read Dharmesh/Yamini/Zaremba/Dodonov feeds in this session |
 | `publish` | LinkedIn and X via browser (threads, first-comment links, LinkedIn's scheduler), or any posting MCP; records URL, lane, shape, experiment | Prose |
 | `recap` | Pulls analytics via browser, `metrics-add`, runs `stanley-stats`, three lines of deltas, who showed up, one recommendation with evidence | Prose + tested script |
@@ -101,9 +101,9 @@ Prompts in `templates/scheduled-tasks/` for Cowork Scheduled tasks or Claude Cod
 | Recap: "131 saw, 2 reacted" | deltas + who showed up + one recommendation from `stanley-stats` |
 | Off-topic comment picks | "adjacent viral" scoring weighted equal to lane fit; skip reasons retune weights |
 
-## 5. Detection and the watermark, plainly
+## 5. Whose words, plainly
 
-Since 2 Aug 2026 every word Claude generates carries Anthropic's SynthID-Text watermark; light edits keep it, a full rewrite removes it, and proofreading your text adds almost none. LinkedIn demotes "generic AI" posts silently (May 2026) and a million people have clicked "seems like AI slop." The plugin's answer is not a humanizer (they are themselves detectable and make text worse). It is: your claim, your material, the model as editor, the linter for the measured tells, and, when you want none of the words to be model-written, `humanpass`: the model writes a brief, a human writes the post, `stanley-brief verify` proves it is a real rewrite. Detector scores, if you add keys, are shown as information and never used to reject a human.
+LinkedIn demotes "generic AI" posts silently (May 2026) and a million people have clicked "seems like AI slop." The plugin's answer is your claim, your material, the model as editor, and a linter for stock phrasing. When you want none of the words to be model-written, use `humanpass`: the model writes a brief, a human writes the post, and `stanley-brief verify` checks the facts and that the writer wrote it. The plugin does not score text with AI checkers or rewrite it to pass them.
 
 ## 6. What is not built yet (so you don't expect it)
 
