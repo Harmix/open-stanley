@@ -2,6 +2,15 @@
 
 All notable changes to this plugin. Versions follow semver: MAJOR for a change that breaks the vault format or a skill's contract, MINOR for a new skill/script/rule set, PATCH for rule tweaks and fixes. Users only receive updates when `version` in `.claude-plugin/plugin.json` is bumped; the marketplace entry and this file must carry the same number (enforced by `tests/test_plugin_structure.py`).
 
+## 0.22.1 — 2026-12-22
+
+The directory's security scan flagged permission settings in 0.22.0. It was right.
+
+- Removed `templates/launchd/`: an optional background job that ran Claude with the browser, scripts and file writes pre-approved. The queue is worked at the start of a session or when you ask. If you installed that job, unload `com.open-stanley.drain` and delete its plist and script.
+- The scheduling guide no longer recommends automatic approval. The permission setting is the user's choice, and a run that needs a yes waits for it.
+- The scheduled-task prompts still allowed posting items "marked auto-approve in strategy.md"; 0.22.0 missed that. Gone: they post only text you said yes to.
+- `drain` posts a queued comment or post only when the item records your yes to the exact text.
+
 ## 0.22.0 — 2026-12-22
 
 Directory check on 0.21.1: three findings fixed. The browser-posting finding is open.

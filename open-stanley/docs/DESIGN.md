@@ -143,7 +143,7 @@ Templates in `templates/scheduled-tasks/`, one prompt each, for Cowork Scheduled
 | When | Job | Output |
 |---|---|---|
 | Daily 08:00 | Soapbox | One question in the user's lane grounded in a fresh story with a receipt; "voice-note 2 min" |
-| Daily 10:00 & 22:00 | Scout | 2–3 comment opportunities per platform with paste-ready comments; posts the ones marked auto-approve |
+| Daily 10:00 & 22:00 | Scout | 2–3 comment opportunities per platform with paste-ready comments; posts the ones you say yes to |
 | Daily 22:00 | Recap | Metrics that changed, who replied (reply-to-them prompts), one concrete recommendation |
 | Sunday 10:00 | Weekly drafts | 3 drafts from the freshest stories, each with the claim question attached |
 | Weekly | Mine | Re-index meetings/Slack/email/docs from the last 7 days → stories + "needs material" |

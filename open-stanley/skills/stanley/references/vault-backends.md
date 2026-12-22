@@ -7,7 +7,7 @@ The scripts in `skills/stanley/scripts/` always work on a local folder. What dif
 | Backend | Where runs get it | Use when |
 |---|---|---|
 | `local` **default** | the folder itself (tasks require the computer, "Work in a folder" = the vault) | laptop mode; the user's computer is awake during the job window |
-| `drive` (folder in the Google Drive the Drive MCP is connected to) | mirror via the Drive MCP (below): one call per file, one permission prompt per write unless the task auto-approves; concurrent runs can leave duplicate files | cloud mode: runs must happen with the laptop closed |
+| `drive` (folder in the Google Drive the Drive MCP is connected to) | mirror via the Drive MCP (below): one call per file, each write may ask the user; concurrent runs can leave duplicate files | cloud mode: runs must happen with the laptop closed |
 | `notion` (a page tree) | via the Notion MCP | cloud mode for people who live in Notion |
 | `git` (private repo) | `stanley-vault sync` | Claude Code users running jobs from their own machine or CI. **Not usable from Cowork scheduled tasks**: they have no repository field and the cloud git proxy refuses to inject a credential for a repo that is not a session source. |
 
