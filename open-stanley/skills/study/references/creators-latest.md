@@ -2,6 +2,18 @@
 
 One entry per creator, newest read first. An entry here replaces the same creator's entry in `creators-2026-09.md`, because shapes drift with platforms. Each entry is written by a creator-teardown run from the public page `docs/creators/<slug>.md` in the Open Stanley repo, in the same commit, so every user gets it with the next plugin update. Shapes and numbers read in that run only; tags from `shape-vocabulary.md`; never a sentence of the creator's, and fragments under six words.
 
+## Ben Cera, LinkedIn (35,187 followers), read 2026-12-26, 49 posts
+
+Page: `docs/creators/ben-cera.md`. Founder of Polsia (an AI that runs a company). 49 own posts from 2026-11-28 to 2026-12-26, across the relaunch on 2026-12-15; one reshare left out. Median engagement 80 (reactions plus comments); half of the posts between 40 and 134.
+
+- Take: `opener:claim` about AI, work or France, `body:single-observation`, text only. 5 posts, median 449, all above the median; holds his top three (715+190, 495+146, 346+103). The top two are over 450 words and never name his product.
+- Contrast: how founders think something works, then how it really works (`body:then-now`), about 100 words. 5 posts, median 101. Three without the product did 421, 247 and 100; two that end on the product and a beta ask did 101 and 54.
+- Advice: `body:steps`, numbered lists and playbooks. 5 posts, median 88, 3 above.
+- Product: what the product did for him today (`body:product-episode`). 19 posts, median 62, 6 above; holds his lowest post (4).
+- Company news: 7 posts, median 74, 3 above. Clip: one line and a video, 8 posts, median 40.5, 3 above.
+- Cross-post: 10 text posts that never name the product have a median of 271 against 86 for 15 that name it; at or above his median, the ones that name it draw 35.5 comments per 100 reactions against 29.1. Topics differ, so the name is not the only cause.
+- Cross-post: 25 text posts have a median of 90 against 41 for 24 with a picture or video. 17 posts with an invite or beta ask have a median of 63.
+
 ## Allie K. Miller, LinkedIn (1,685,534 followers), read 2026-12-19, 45 posts
 
 Page: `docs/creators/allie-k-miller.md`. AI adviser and course teacher; writes about how people and companies use AI day to day. 45 own posts from 2026-10-29 to 2026-12-18, every one on a weekday, 37 days with a post and 8 with two. Median engagement 551 (reactions plus comments); half of the posts between 442 and 723, and every kind has a median between 518 and 634, so the kind changes what readers do more than how many react.
